@@ -6,6 +6,12 @@ import { ArrowLeft, Pencil } from "lucide-react";
 import { useResource, send, api } from "@/lib/client";
 import { orderErrors, dayKey, money, statuses, ticket } from "@/lib/model";
 import {
+  initialVehicle,
+  makes,
+  manualVehicle,
+  modelsByMake,
+} from "@/lib/vehicles";
+import {
   PageTitle,
   FormField,
   Status,
@@ -15,7 +21,6 @@ import {
 } from "./Common";
 import { Button } from "@/components/ui/button";
 const textFields = [
-  ["vehicle", "Marka i model"],
   ["plate", "Numer rejestracyjny"],
   ["customer", "Klient"],
   ["due", "Termin odbioru"],
@@ -30,9 +35,9 @@ function Back({ href = "/zlecenia", children = "Rejestr zleceń" }) {
 }
 export function OrderForm({ order }) {
   const router = useRouter();
+  const [car, setCar] = useState(() => initialVehicle(order?.vehicle));
   const [values, setValues] = useState(
     order || {
-      vehicle: "",
       plate: "",
       customer: "",
       service: "",
@@ -58,8 +63,22 @@ export function OrderForm({ order }) {
     const cents = /^\d{1,6}([.,]\d{1,2})?$/.test(cost.trim())
       ? Math.round(Number(cost.trim().replace(",", ".")) * 100)
       : NaN;
-    const data = { ...values, cents };
-    const invalid = orderErrors(data);
+    const manual = car.make === manualVehicle;
+    const vehicle = manual
+      ? car.custom.trim()
+      : car.model
+        ? car.make + " " + car.model
+        : "";
+    const data = { ...values, cents, vehicle };
+    let invalid = orderErrors(data);
+    if (!manual && invalid.vehicle) {
+      delete invalid.vehicle;
+      const field = car.make ? "model" : "make";
+      const message = car.make
+        ? "Wybierz model pojazdu."
+        : "Wybierz markę pojazdu.";
+      invalid = { [field]: message, ...invalid };
+    }
     setErrors(invalid);
     setMessage("");
     if (Object.keys(invalid).length) {
@@ -90,8 +109,71 @@ export function OrderForm({ order }) {
         <fieldset disabled={busy}>
           <legend>Dane zlecenia</legend>
           <div className="row g-4">
+            <div className="col-md-6">
+              <FormField id="make" label="Marka" error={errors.make}>
+                {(attr) => (
+                  <select
+                    {...attr}
+                    required
+                    value={car.make}
+                    onChange={(e) => {
+                      setCar({ ...car, make: e.target.value, model: "" });
+                      setErrors({
+                        ...errors,
+                        make: undefined,
+                        model: undefined,
+                        vehicle: undefined,
+                      });
+                    }}
+                  >
+                    <option value="" disabled>
+                      Wybierz markę
+                    </option>
+                    {makes.map((make) => (
+                      <option key={make}>{make}</option>
+                    ))}
+                    <option value={manualVehicle}>Pojazd spoza listy…</option>
+                  </select>
+                )}
+              </FormField>
+            </div>
+            <div className="col-md-6">
+              {car.make === manualVehicle ? (
+                <FormField
+                  id="vehicle"
+                  label="Marka i model spoza listy"
+                  required
+                  maxLength={80}
+                  value={car.custom}
+                  error={errors.vehicle}
+                  onChange={(e) => setCar({ ...car, custom: e.target.value })}
+                />
+              ) : (
+                <FormField id="model" label="Model" error={errors.model}>
+                  {(attr) => (
+                    <select
+                      {...attr}
+                      required
+                      disabled={!car.make}
+                      value={car.model}
+                      onChange={(e) => {
+                        setCar({ ...car, model: e.target.value });
+                        setErrors({ ...errors, model: undefined });
+                      }}
+                    >
+                      <option value="" disabled>
+                        {car.make ? "Wybierz model" : "Najpierw wybierz markę"}
+                      </option>
+                      {(modelsByMake[car.make] || []).map((model) => (
+                        <option key={model}>{model}</option>
+                      ))}
+                    </select>
+                  )}
+                </FormField>
+              )}
+            </div>
             {textFields.map(([key, label]) => (
-              <div className="col-md-6" key={key}>
+              <div className="col-md-4" key={key}>
                 <FormField
                   id={key}
                   label={label}

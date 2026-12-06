@@ -44,7 +44,7 @@ test("Formularz blokuje brakujące dane i błędną kwotę", async ({ page }) =>
   await page.goto("/zlecenia/nowe");
   await page.getByLabel("Wycena brutto").fill("-1");
   await page.getByRole("button", { name: "Zapisz zlecenie" }).click();
-  await expect(page.getByLabel("Marka i model")).toHaveAttribute(
+  await expect(page.getByLabel("Marka", { exact: true })).toHaveAttribute(
     "aria-invalid",
     "true",
   );
@@ -59,7 +59,17 @@ test("Dyspozytor dodaje, edytuje i usuwa zlecenie z potwierdzeniem", async ({
   request,
 }) => {
   await page.goto("/zlecenia/nowe");
-  await page.getByLabel("Marka i model").fill("Saab 9-3");
+  const make = page.getByLabel("Marka", { exact: true });
+  const model = page.getByLabel("Model", { exact: true });
+  await expect(model).toBeDisabled();
+  await make.selectOption("Toyota");
+  await model.selectOption("Yaris");
+  await make.selectOption("Saab");
+  await expect(model).toHaveValue("");
+  await expect(model.getByRole("option", { name: "Yaris" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Zapisz zlecenie" }).click();
+  await expect(model).toHaveAccessibleDescription("Wybierz model pojazdu.");
+  await model.selectOption("9-3");
   await page.getByLabel("Numer rejestracyjny").fill("WA TEST");
   await page.getByLabel("Klient", { exact: true }).fill("Anna Kot");
   await page
@@ -73,6 +83,8 @@ test("Dyspozytor dodaje, edytuje i usuwa zlecenie z potwierdzeniem", async ({
     34567,
   );
   await page.getByRole("link", { name: "Edytuj zlecenie" }).click();
+  await expect(make).toHaveValue("Saab");
+  await expect(model).toHaveValue("9-3");
   await page.getByLabel("Status naprawy").selectOption("Do odbioru");
   await page.getByRole("button", { name: "Zapisz zlecenie" }).click();
   await expect(page.getByText("Do odbioru", { exact: true })).toBeVisible();
@@ -83,6 +95,17 @@ test("Dyspozytor dodaje, edytuje i usuwa zlecenie z potwierdzeniem", async ({
   await page.getByRole("button", { name: "Potwierdź usunięcie" }).click();
   await expect(page.getByText("Usunięto zlecenie.")).toBeVisible();
   expect((await request.get("/api/orders/" + id)).status()).toBe(404);
+});
+test("Edycja zachowuje nazwę pojazdu spoza katalogu", async ({
+  page,
+  request,
+}) => {
+  const name = "Alfa Romeo 1750 Spider Veloce";
+  const order = await create(request, { vehicle: name });
+  await page.goto("/zlecenia/" + order.id + "/edycja");
+  await expect(page.getByLabel("Marka i model spoza listy")).toHaveValue(name);
+  await page.getByRole("button", { name: "Zapisz zlecenie" }).click();
+  await expect(page.getByRole("heading", { name })).toBeVisible();
 });
 test("API odrzuca złą datę, złą kwotę i niepoprawny JSON", async ({
   request,

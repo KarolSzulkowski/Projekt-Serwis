@@ -35,7 +35,7 @@ npm test
 
 Port 3383 musi być wolny. Testy tworzą własną bazę w ignorowanym katalogu `test-results/`. Każde uruchomienie jest niezależne od danych demonstracyjnych. GitHub Actions wykonuje instalację, kompilację i testy przy push oraz pull request.
 
-6 grudnia 2026 r. wszystkie **11 testów** przeszło lokalnie na wersji produkcyjnej. Obejmują pełny cykl zlecenia i anulowanie usunięcia, walidację po obu stronach, błędny JSON i brak zasobu, filtrowanie i paginację, pusty pulpit, ponowienie po błędzie, zapis i reset rozliczeń, preferencję powiadomień oraz ekran o szerokości 360 px. Osobny test zapisuje rekord w jednym procesie Node i odczytuje go w nowym procesie.
+6 grudnia 2026 r. wszystkie **12 testów** przeszło lokalnie na wersji produkcyjnej. Obejmują wybór marki i zależnego modelu, edycję starszych nazw pojazdów, pełny cykl zlecenia i anulowanie usunięcia, walidację po obu stronach, błędny JSON i brak zasobu, filtrowanie i paginację, pusty pulpit, ponowienie po błędzie, zapis i reset rozliczeń, preferencję powiadomień oraz ekran o szerokości 360 px. Osobny test zapisuje rekord w jednym procesie Node i odczytuje go w nowym procesie.
 
 ## Bezpieczeństwo i trwałość
 
@@ -72,7 +72,7 @@ Przykładowa odpowiedź 201 przy utworzeniu 6 grudnia:
 |---|---|
 | / | Sprawdź liczbę otwartych napraw, przyjęcia z siedmiu dni i pięć ostatnich zleceń. Kliknij status, aby otworzyć przefiltrowany rejestr. |
 | /zlecenia | Wyszukuj po numerze, pojeździe, rejestracji, kliencie lub usłudze. Filtruj według statusu i przechodź między stronami. |
-| /zlecenia/nowe | Przyjmij pojazd, ustal wycenę i termin. |
+| /zlecenia/nowe | Wybierz markę, następnie model, ustal wycenę i termin. Opcja „Pojazd spoza listy…” umożliwia wpisanie innej nazwy. |
 | /zlecenia/[id] | Zobacz kartę naprawy, notatki i wycenę. Usunięcie wymaga potwierdzenia. |
 | /zlecenia/[id]/edycja | Zmień zakres usługi, koszt, termin lub status. |
 | /ustawienia | Zapisz nazwę użytkownika i warsztatu, dane do faktur oraz widoczność powiadomienia na pulpicie. Strefa niebezpieczna pozwala usunąć zapisane dane rozliczeniowe. |
@@ -89,6 +89,6 @@ Dodatkowe widoki pokazują [pustą dyspozytornię](docs/img/brak-zlecen.png) i [
 
 ## Oddanie projektu
 
-Repozytorium zawiera trzy kolejne wersje: `czesc-1` (API i baza), `czesc-2` (interfejs i zrzuty) i `czesc-3` (testy, bezpieczeństwo i materiały). [Zgłoszenie tematu](docs/ZGLOSZENIE.md) zawiera opis do Moodle. [Scenariusz prezentacji](docs/PREZENTACJA.md) prowadzi przez pokaz aplikacji, kodu i testów.
+Repozytorium zawiera trzy kolejne wersje: `czesc-1` (API i baza), `czesc-2` (interfejs i zrzuty) i `czesc-3` (testy, bezpieczeństwo i materiały). Wersja z katalogiem pojazdów ma tag `czesc-3-v2`. [Zgłoszenie tematu](docs/ZGLOSZENIE.md) zawiera opis do Moodle. [Scenariusz prezentacji](docs/PREZENTACJA.md) prowadzi przez pokaz aplikacji, kodu i testów.
 
 Po utworzeniu pustego repozytorium na swoim koncie GitHub lub GitLab wykonaj w tym katalogu `git remote add origin ADRES_REPOZYTORIUM` i `git push --atomic -u origin main --tags`. Udostępnij repozytorium prowadzącemu, wpisz jego adres w zgłoszeniu i przekaż na Moodle link do odpowiedniego tagu zgodnie z harmonogramem.
