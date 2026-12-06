@@ -50,6 +50,8 @@ Przed budową każdego widoku przeczytaj ten plik i sprawdź dostępne komponent
 
 ## Ruch
 
+W implementacji przyjęto pasek górny 64 px i boczną nawigację 224 px na szerokim ekranie. Po akceptacji kierunku projekt nie otrzymał zewnętrznych referencji. Zrzuty w `docs/img` dokumentują przyjęty układ. Wszystkie ścieżki prymitywów z tabeli powyżej istnieją w repozytorium. `@/components/Common` udostępnia FormField, Confirm, OrdersTable, Status, Empty, Loading i Failure. Nawigację współdzielą strony opakowane przez `@/components/Shell`.
+
 Jedna sekwencja przy pierwszym pokazaniu danych. Nagłówek i pomiar pojawiają się przed rejestrem, w odstępie 80 ms. React Bits animuje jeden wynik. Zmiana filtra i zapis formularza zachowują stabilną pozycję treści. Przy `prefers-reduced-motion` od razu pokazujemy końcową wartość. Czytnik ekranu otrzymuje wynik raz.
 
 ## Stany do zaprojektowania i sprawdzenia

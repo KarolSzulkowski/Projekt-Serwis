@@ -33,3 +33,24 @@ Przykładowa odpowiedź 201 przy utworzeniu 6 grudnia:
 {"id":1,"vehicle":"Volvo V60","plate":"WE 4189X","customer":"Jan Wilk","service":"Wymiana oleju","notes":"","status":"Przyjęte","due":"2026-12-10","cents":48000,"created":"2026-12-06"}
 ```
 `cents` oznacza całkowitą kwotę w groszach. Dostępne statusy to Przyjęte, W naprawie, Do odbioru i Wydane. Walidacja błędnego JSON lub pól zwraca 400, brak zasobu zwraca 404. Błędy formularza zawierają mapę `fields` z komunikatem dla każdego błędnego pola.
+
+## Strony aplikacji
+
+| Adres | Co możesz zrobić |
+|---|---|
+| / | Sprawdź liczbę otwartych napraw, przyjęcia z siedmiu dni i pięć ostatnich zleceń. Kliknij status, aby otworzyć przefiltrowany rejestr. |
+| /zlecenia | Wyszukuj po numerze, pojeździe, rejestracji, kliencie lub usłudze. Filtruj według statusu i przechodź między stronami. |
+| /zlecenia/nowe | Przyjmij pojazd, ustal wycenę i termin. |
+| /zlecenia/[id] | Zobacz kartę naprawy, notatki i wycenę. Usunięcie wymaga potwierdzenia. |
+| /zlecenia/[id]/edycja | Zmień zakres usługi, koszt, termin lub status. |
+| /ustawienia | Zapisz nazwę użytkownika i warsztatu, dane do faktur oraz widoczność powiadomienia na pulpicie. Strefa niebezpieczna pozwala usunąć zapisane dane rozliczeniowe. |
+
+## Zrzuty ekranu
+
+![Dyspozytornia z dwunastoma fikcyjnymi zleceniami](docs/img/dyspozytornia.png)
+
+![Rejestr na telefonie, z długim opisem usterki](docs/img/telefon.png)
+
+![Walidacja adresu do faktur](docs/img/walidacja.png)
+
+Dodatkowe widoki pokazują [pustą dyspozytornię](docs/img/brak-zlecen.png) i [zapisane rozliczenia](docs/img/rozliczenia.png).
