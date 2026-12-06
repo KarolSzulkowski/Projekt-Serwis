@@ -1,6 +1,16 @@
 # Pitlane · Serwis samochodowy
 Aplikacja webowa dla dyspozytora niezależnego warsztatu. Dyspozytor przyjmuje samochód, zapisuje usterkę, szacuje koszt i wskazuje termin odbioru. Rejestr pozwala śledzić przebieg naprawy od przyjęcia po wydanie pojazdu. Dane trafiają do lokalnej bazy SQLite.
 
+## Wykorzystane frameworki
+
+| Nazwa | Wersja | Kategoria | Rola i elementy wykorzystane w kodzie | Porównanie |
+|---|---|---|---|---|
+| Next.js | 16.5.0 | A — aplikacja | App Router organizuje strony i segmenty dynamiczne. Route Handlers obsługują REST w tym samym procesie. Link i router prowadzą od rejestru do szczegółów i edycji. | Nuxt także zapewnia routing i serwer. Next.js współpracuje bezpośrednio z wybranymi komponentami React Bits i shadcn/ui. |
+| Bootstrap | 5.3.9 | B — UI | Siatka row, col-md-6, col-12 i g-4 składa formularz. Klasy dostępności ukrywają opisy wizualnie. Arkusz motywu definiuje typografię, paletę, tabelę i nawigację. | Tailwind daje dokładną kontrolę przez klasy narzędziowe. Tutaj siatka Bootstrapa wystarcza do ułożenia par pól i odstępów. |
+| Playwright Test | 1.65.2 | C — testy | Chromium wykonuje akcje dyspozytora. Lokatory po rolach i etykietach weryfikują interfejs. Klient HTTP sprawdza API. webServer uruchamia wersję produkcyjną na oddzielnej bazie. | Vitest dobrze nadaje się do funkcji walidujących. Playwright pozwala w jednym scenariuszu kliknąć „Zapisz”, obejrzeć wynik i sprawdzić rekord po HTTP. |
+
+Dodatkowo React Bits animuje licznik otwartych napraw. Formularze, okna potwierdzeń, mobilna nawigacja i szkielety korzystają ze współdzielonych komponentów shadcn/ui. Źródła i licencje znajdują się w plikach komponentów i katalogu `licenses/`.
+
 ## Uruchomienie
 Wymagany Node.js od 22.14 z modułem node:sqlite i npm. W katalogu projektu wykonaj kolejno:
 ```powershell
@@ -10,6 +20,28 @@ npm run demo
 npm run dev
 ```
 Na Linux/macOS użyj `cp .env.example .env`. Otwórz http://127.0.0.1:3000. Opcjonalny import demo dodaje fikcyjne zlecenia tylko do pustej bazy. Zmienna `DATABASE_PATH` określa plik SQLite (domyślnie `./data/pitlane.sqlite`). Katalog tworzy się automatycznie. Lokalna aplikacja nasłuchuje na interfejsie pętli zwrotnej.
+
+### Wersja produkcyjna
+
+Po instalacji zależności wykonaj `npm run build`, następnie `npm start`. Jeśli port 3000 jest zajęty, użyj np. `npm start -- -p 3318` i otwórz odpowiedni port w przeglądarce. Na Windowsie z blokadą skryptów PowerShell polecenia można wywołać jako `npm.cmd` i `npx.cmd`. Sprawdzono na Node.js 22.14.0. Ta wersja Node wypisuje informację o eksperymentalnym module SQLite.
+
+## Uruchomienie testów
+
+```sh
+npx playwright install chromium
+npm run build
+npm test
+```
+
+Port 3383 musi być wolny. Testy tworzą własną bazę w ignorowanym katalogu `test-results/`. Każde uruchomienie jest niezależne od danych demonstracyjnych. GitHub Actions wykonuje instalację, kompilację i testy przy push oraz pull request.
+
+6 grudnia 2026 r. wszystkie **11 testów** przeszło lokalnie na wersji produkcyjnej. Obejmują pełny cykl zlecenia i anulowanie usunięcia, walidację po obu stronach, błędny JSON i brak zasobu, filtrowanie i paginację, pusty pulpit, ponowienie po błędzie, zapis i reset rozliczeń, preferencję powiadomień oraz ekran o szerokości 360 px. Osobny test zapisuje rekord w jednym procesie Node i odczytuje go w nowym procesie.
+
+## Bezpieczeństwo i trwałość
+
+6 grudnia 2026 r. `npm audit --include=dev` zgłosił **0 znanych podatności** w sprawdzonym zestawie zależności z pliku blokady. Wynik dotyczy stanu bazy zgłoszeń w dniu audytu.
+
+API sprawdza typy, limity długości, daty kalendarzowe, status i całkowitą kwotę w groszach. SQL używa parametrów wiązanych. React renderuje wprowadzone opisy jako tekst. Import przykładowych zleceń korzysta z transakcji SQLite. Pliki środowiska, robocze bazy z danymi klientów, zależności i ślady testów są pomijane przez Git. Aplikacja jest lokalnym stanowiskiem warsztatowym bez logowania. Sekcja „Konto” przechowuje nazwę wyświetlaną operatora.
 
 ## API
 | Metoda i ścieżka | Zastosowanie |
@@ -54,3 +86,9 @@ Przykładowa odpowiedź 201 przy utworzeniu 6 grudnia:
 ![Walidacja adresu do faktur](docs/img/walidacja.png)
 
 Dodatkowe widoki pokazują [pustą dyspozytornię](docs/img/brak-zlecen.png) i [zapisane rozliczenia](docs/img/rozliczenia.png).
+
+## Oddanie projektu
+
+Repozytorium zawiera trzy kolejne wersje: `czesc-1` (API i baza), `czesc-2` (interfejs i zrzuty) i `czesc-3` (testy, bezpieczeństwo i materiały). [Zgłoszenie tematu](docs/ZGLOSZENIE.md) zawiera opis do Moodle. [Scenariusz prezentacji](docs/PREZENTACJA.md) prowadzi przez pokaz aplikacji, kodu i testów.
+
+Po utworzeniu pustego repozytorium na swoim koncie GitHub lub GitLab wykonaj w tym katalogu `git remote add origin ADRES_REPOZYTORIUM` i `git push --atomic -u origin main --tags`. Udostępnij repozytorium prowadzącemu, wpisz jego adres w zgłoszeniu i przekaż na Moodle link do odpowiedniego tagu zgodnie z harmonogramem.
