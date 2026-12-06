@@ -85,7 +85,10 @@ export function Status({ value }) {
     </span>
   );
 }
-export function OrdersTable({ items }) {
+function shortDate(day) {
+  return day.split("-").reverse().join(".");
+}
+export function OrdersTable({ items, showDates = false }) {
   return (
     <table className="orders-table">
       <thead>
@@ -108,6 +111,17 @@ export function OrdersTable({ items }) {
             <td className="vehicle">
               <strong>{o.vehicle}</strong>
               <small>{o.service}</small>
+              {showDates && (
+                <small className="order-dates">
+                  <span>
+                    Przyjęcie{" "}
+                    <time dateTime={o.created}>{shortDate(o.created)}</time>
+                  </span>
+                  <span>
+                    Odbiór <time dateTime={o.due}>{shortDate(o.due)}</time>
+                  </span>
+                </small>
+              )}
             </td>
             <td>
               <Status value={o.status} />

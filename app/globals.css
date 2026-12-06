@@ -545,12 +545,14 @@ textarea[aria-invalid="true"] {
 }
 .toolbar {
   display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
   gap: 16px;
   margin-bottom: 24px;
 }
 .searchbox {
   position: relative;
-  flex: 1;
+  flex: 1 1 220px;
 }
 .searchbox svg {
   position: absolute;
@@ -563,6 +565,22 @@ textarea[aria-invalid="true"] {
 }
 .toolbar select {
   width: auto;
+}
+.register-sort {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.register-sort select {
+  font-size: 16px;
+}
+.vehicle .order-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
 }
 .pagination,
 .actions {

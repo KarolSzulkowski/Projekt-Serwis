@@ -1,10 +1,13 @@
-import { createOrder, listOrders } from "@/lib/db";
+import { createOrder, listOrders, orderSorts } from "@/lib/db";
 import { orderErrors, statuses } from "@/lib/model";
 import { readBody, json, invalidBody, invalidFields } from "@/lib/http";
 export const dynamic = "force-dynamic";
 export function GET(request) {
   const p = new URL(request.url).searchParams;
   const status = p.get("status") || "";
+  const sort = p.get("sort") ?? "newest";
+  if (!Object.hasOwn(orderSorts, sort))
+    return json({ error: "Nieznany porządek sortowania." }, 400);
   const page = Number(p.get("page") ?? 1),
     size = Number(p.get("size") ?? 10);
   if (
@@ -17,7 +20,7 @@ export function GET(request) {
     size > 100
   )
     return json({ error: "Niepoprawny status lub zakres strony." }, 400);
-  return json(listOrders((p.get("q") || "").trim(), status, page, size));
+  return json(listOrders((p.get("q") || "").trim(), status, page, size, sort));
 }
 export async function POST(request) {
   const data = await readBody(request);

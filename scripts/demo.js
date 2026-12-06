@@ -38,7 +38,7 @@ const samples = [
     430,
   ],
   [
-    "BMW 320d Touring",
+    "BMW Seria 3",
     "WA 6142H",
     "Ewa Maj",
     "Drgania kierownicy przy hamowaniu po rozgrzaniu układu — kontrola bicia tarcz przedniej osi i prowadnic zacisków",

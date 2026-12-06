@@ -62,6 +62,13 @@ test("Dyspozytor dodaje, edytuje i usuwa zlecenie z potwierdzeniem", async ({
   const make = page.getByLabel("Marka", { exact: true });
   const model = page.getByLabel("Model", { exact: true });
   await expect(model).toBeDisabled();
+  await make.selectOption("BMW");
+  await expect(
+    model.getByRole("option", { name: "Seria 3", exact: true }),
+  ).toHaveCount(1);
+  await expect(model.getByRole("option", { name: "320d Touring" })).toHaveCount(
+    0,
+  );
   await make.selectOption("Toyota");
   await model.selectOption("Yaris");
   await make.selectOption("Saab");
@@ -139,6 +146,44 @@ test("API sortuje i stronicuje przefiltrowane wyniki", async ({ request }) => {
   ).json();
   expect(page2.items[0].id).toBe(first.id);
   expect((await request.get("/api/orders?size=0")).status()).toBe(400);
+});
+test("Sortowanie rejestru obejmuje wszystkie strony wyników wyszukiwania", async ({
+  page,
+  request,
+}) => {
+  const customer = randomUUID();
+  const orders = [];
+  for (let i = 0; i < 9; i++) {
+    orders.push(
+      await create(request, {
+        customer,
+        cents: (i + 1) * 101,
+        due: "2027-01-0" + (9 - i),
+      }),
+    );
+  }
+  await create(request, { customer, cents: 0, status: "Wydane" });
+  await page.goto("/zlecenia");
+  await page.getByLabel("Szukaj zlecenia").fill(customer);
+  await page.getByLabel("Filtr statusu").selectOption("Przyjęte");
+  const sort = page.getByLabel("Sortowanie");
+  await sort.selectOption("price-asc");
+  const ids = page.locator("tbody .idcell");
+  await expect(ids).toHaveText(orders.slice(0, 8).map((o) => ticket(o.id)));
+  await page.getByRole("button", { name: "Następna" }).click();
+  await expect(ids).toHaveText([ticket(orders[8].id)]);
+  for (const [mode, first] of [
+    ["price-desc", 8],
+    ["due-asc", 8],
+    ["due-desc", 0],
+    ["created-asc", 0],
+    ["created-desc", 8],
+  ]) {
+    await sort.selectOption(mode);
+    await expect(ids).toHaveCount(8);
+    await expect(ids.first()).toHaveText(ticket(orders[first].id));
+  }
+  expect((await request.get("/api/orders?sort=unknown")).status()).toBe(400);
 });
 test("Wyszukiwanie i filtr statusu współdziałają w rejestrze", async ({
   page,

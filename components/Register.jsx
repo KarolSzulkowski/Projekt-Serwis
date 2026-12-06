@@ -16,9 +16,10 @@ import {
 export default function Register({ initialStatus, removed }) {
   const [q, setQ] = useState(""),
     [status, setStatus] = useState(initialStatus),
+    [sort, setSort] = useState("created-desc"),
     [page, setPage] = useState(1);
   const { data, error, reload } = useResource(
-    "/api/orders?" + new URLSearchParams({ q, status, page, size: 8 }),
+    "/api/orders?" + new URLSearchParams({ q, status, sort, page, size: 8 }),
   );
   const clear = () => {
     setQ("");
@@ -61,6 +62,23 @@ export default function Register({ initialStatus, removed }) {
             <option key={s}>{s}</option>
           ))}
         </select>
+        <label className="register-sort">
+          Sortowanie
+          <select
+            value={sort}
+            onChange={(e) => {
+              setSort(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="created-desc">Przyjęcie · od najnowszych</option>
+            <option value="created-asc">Przyjęcie · od najstarszych</option>
+            <option value="price-asc">Wycena · od najniższej</option>
+            <option value="price-desc">Wycena · od najwyższej</option>
+            <option value="due-asc">Odbiór · najwcześniejszy termin</option>
+            <option value="due-desc">Odbiór · najpóźniejszy termin</option>
+          </select>
+        </label>
       </div>
       {error ? (
         <Failure message={error} retry={reload} />
@@ -68,7 +86,7 @@ export default function Register({ initialStatus, removed }) {
         <Loading />
       ) : data.items.length ? (
         <>
-          <OrdersTable items={data.items} />
+          <OrdersTable items={data.items} showDates />
           <div className="pagination">
             <Button disabled={page === 1} onClick={() => setPage(page - 1)}>
               Poprzednia
