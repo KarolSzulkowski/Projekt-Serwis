@@ -19,6 +19,59 @@ async function create(request, overrides) {
   expect(res.status()).toBe(201);
   return res.json();
 }
+test("Karta przesuwa zlecenie o jeden etap i usuwa alarm po wydaniu", async ({
+  page,
+  request,
+}) => {
+  const order = await create(request, {
+    due: "2000-01-01",
+    notes: "Pozostawić przy odbiorze",
+  });
+  const url = "/api/orders/" + order.id;
+  const patch = (status) => request.patch(url, { data: { status } });
+  expect((await patch("Do odbioru")).status()).toBe(409);
+  await page.goto("/zlecenia/" + order.id);
+  await expect(page.getByText(/01\.01\.2000 · Po terminie/)).toHaveCSS(
+    "color",
+    "rgb(255, 148, 148)",
+  );
+  for (const status of ["W naprawie", "Do odbioru", "Wydane"]) {
+    await page.getByRole("button", { name: "Zmień na: " + status }).click();
+    await expect(page.getByText(status, { exact: true })).toBeVisible();
+    expect((await patch(status)).status()).toBe(409);
+  }
+  await expect(page.getByRole("button", { name: /Zmień na/ })).toHaveCount(0);
+  await expect(page.getByText(/Po terminie/)).toHaveCount(0);
+  expect(await (await request.get(url)).json()).toEqual({
+    ...order,
+    status: "Wydane",
+  });
+});
+test("Rejestr oznacza tylko otwarte zlecenia z wcześniejszym terminem", async ({
+  page,
+  request,
+}) => {
+  await page.clock.setFixedTime(new Date(2027, 5, 10, 12));
+  const customer = randomUUID();
+  for (const [due, status] of [
+    ["2027-06-09", "Do odbioru"],
+    ["2027-06-09", "Wydane"],
+    ["2027-06-10", "Przyjęte"],
+    ["2027-06-11", "W naprawie"],
+  ]) {
+    await create(request, { customer, due, status });
+  }
+  await page.goto("/zlecenia");
+  await page.getByLabel("Szukaj zlecenia").fill(customer);
+  await expect(page.locator("tbody tr")).toHaveCount(4);
+  await expect(page.locator("tbody .overdue")).toHaveText(
+    "Odbiór 09.06.2027 · Po terminie",
+  );
+  await expect(page.locator("tbody .overdue")).toHaveCSS(
+    "color",
+    "rgb(255, 148, 148)",
+  );
+});
 test("Pusta dyspozytornia prowadzi do przyjęcia pierwszego pojazdu", async ({
   page,
 }) => {

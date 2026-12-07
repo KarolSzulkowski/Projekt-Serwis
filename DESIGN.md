@@ -24,6 +24,7 @@ Odstępy są wielokrotnością 8 px. Podstawowa para wielkości to 16 i 48 px, z
 |---|---|---|
 | `--pit-ink` | `#102A2A` | Dominujący ciemny petrol. Tło obszaru roboczego i tekst na bursztynie. |
 | `--pit-signal` | `#FFC247` | Jedyny akcent. Główna akcja, fokus klawiatury, aktywny pomiar. |
+| `--pit-overdue` | `#FF9494` | Przekroczony termin odbioru otwartego zlecenia, z tekstem „Po terminie”. |
 | `--pit-paper` | `#F3F0E7` | Neutralny jasny tekst i etykiety na ciemnym tle. |
 
 Komponenty pobierają kolory ze zmiennych CSS. Drugorzędny tekst, linie i nieaktywne powierzchnie powstają przez mieszanie neutralnego tekstu z tłem. Delikatna podziałka może prowadzić oko wzdłuż osi wykresu. Obszary formularzy i tabele mają spokojne tło. Błędy, stan zapisu i statusy napraw mają własne etykiety oraz rozróżnialne znaki. Fokus musi być widoczny także na bursztynowym przycisku.

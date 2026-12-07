@@ -2,8 +2,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Pencil } from "lucide-react";
-import { useResource, send, api } from "@/lib/client";
+import { ArrowLeft, ArrowRight, Pencil } from "lucide-react";
+import { useResource, useToday, send, api } from "@/lib/client";
 import { orderErrors, dayKey, money, statuses, ticket } from "@/lib/model";
 import {
   initialVehicle,
@@ -15,6 +15,7 @@ import {
   PageTitle,
   FormField,
   Status,
+  PickupDate,
   Loading,
   Failure,
   Confirm,
@@ -246,6 +247,7 @@ export function OrderForm({ order }) {
 }
 export function OrderView({ id, edit, saved }) {
   const { data: order, error, reload } = useResource("/api/orders/" + id);
+  const today = useToday();
   const [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
   const router = useRouter();
@@ -258,6 +260,20 @@ export function OrderView({ id, edit, saved }) {
     );
   if (!order) return <Loading />;
   if (edit) return <OrderForm order={order} />;
+  const nextStatus = statuses[statuses.indexOf(order.status) + 1];
+  async function advance() {
+    setBusy(true);
+    setMessage("");
+    try {
+      await send("/api/orders/" + id, "PATCH", { status: nextStatus });
+      reload();
+    } catch (e) {
+      setMessage(e.message);
+      if (e.status === 409 || e.status === 404) reload();
+    } finally {
+      setBusy(false);
+    }
+  }
   async function remove() {
     setBusy(true);
     try {
@@ -283,14 +299,29 @@ export function OrderView({ id, edit, saved }) {
         </p>
       )}
       <section className="record">
-        <Status value={order.status} />
+        <div className="order-progress">
+          <span aria-live="polite">
+            <Status value={order.status} />
+          </span>
+          {nextStatus && (
+            <Button
+              type="button"
+              className="action"
+              disabled={busy}
+              onClick={advance}
+            >
+              <ArrowRight size={16} />{" "}
+              {busy ? "Zapisywanie…" : "Zmień na: " + nextStatus}
+            </Button>
+          )}
+        </div>
         <h2>{order.vehicle}</h2>
         <p className="plate">{order.plate}</p>
         <dl>
           {[
             ["Klient", order.customer],
             ["Data przyjęcia", order.created],
-            ["Termin odbioru", order.due],
+            ["Termin odbioru", <PickupDate order={order} today={today} />],
             ["Wycena brutto", money(order.cents)],
             ["Usługa lub zgłoszona usterka", order.service],
             ["Notatki mechanika", order.notes || "Brak notatek"],

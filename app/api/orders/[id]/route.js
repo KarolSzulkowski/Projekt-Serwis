@@ -1,6 +1,6 @@
 import { employeeOnly } from "@/lib/auth";
 import { db, getOrder, updateOrder } from "@/lib/db";
-import { orderErrors } from "@/lib/model";
+import { orderErrors, statuses } from "@/lib/model";
 import {
   orderId,
   missing,
@@ -30,8 +30,26 @@ async function handleDELETE(_, ctx) {
     .run(await orderId(ctx));
   return result.changes ? new Response(null, { status: 204 }) : missing();
 }
+async function handlePATCH(req, ctx) {
+  const id = await orderId(ctx);
+  const data = await readBody(req);
+  if (!data) return invalidBody();
+  const step = statuses.indexOf(data.status);
+  if (step < 1) return json({ error: "Wybierz kolejny status naprawy." }, 400);
+  const updated = db()
+    .prepare("UPDATE orders SET status=? WHERE id=? AND status=? RETURNING *")
+    .get(data.status, id, statuses[step - 1]);
+  if (updated) return json(updated);
+  return getOrder(id)
+    ? json(
+        { error: "Status zlecenia już się zmienił. Sprawdź aktualny etap." },
+        409,
+      )
+    : missing();
+}
 
 export const GET = employeeOnly(handleGET);
+export const PATCH = employeeOnly(handlePATCH);
 
 export const PUT = employeeOnly(handlePUT);
 

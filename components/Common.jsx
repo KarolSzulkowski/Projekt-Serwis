@@ -25,6 +25,7 @@ import {
   AlertDialogFooter,
 } from "@/components/ui/alert-dialog";
 import { statuses, ticket, money } from "@/lib/model";
+import { useToday } from "@/lib/client";
 export function PageTitle({ title, children }) {
   return (
     <div className="page-title">
@@ -89,6 +90,7 @@ function shortDate(day) {
   return day.split("-").reverse().join(".");
 }
 export function OrdersTable({ items, showDates = false }) {
+  const today = useToday();
   return (
     <table className="orders-table">
       <thead>
@@ -117,9 +119,7 @@ export function OrdersTable({ items, showDates = false }) {
                     Przyjęcie{" "}
                     <time dateTime={o.created}>{shortDate(o.created)}</time>
                   </span>
-                  <span>
-                    Odbiór <time dateTime={o.due}>{shortDate(o.due)}</time>
-                  </span>
+                  <PickupDate order={o} today={today} prefix="Odbiór " />
                 </small>
               )}
             </td>
@@ -139,6 +139,16 @@ export function OrdersTable({ items, showDates = false }) {
         ))}
       </tbody>
     </table>
+  );
+}
+export function PickupDate({ order, today, prefix = "" }) {
+  const late = order.status !== "Wydane" && order.due < today;
+  return (
+    <span className={late ? "overdue" : undefined}>
+      {prefix}
+      <time dateTime={order.due}>{shortDate(order.due)}</time>
+      {late && " · Po terminie"}
+    </span>
   );
 }
 export function FormField({ id, label, error, children, ...props }) {

@@ -2,6 +2,7 @@
   --pit-ink: #102a2a;
   --pit-signal: #ffc247;
   --pit-paper: #f3f0e7;
+  --pit-overdue: #ff9494;
   --floor: color-mix(in srgb, var(--pit-ink) 74%, black);
   --side: color-mix(in srgb, var(--pit-ink) 60%, black);
   --surface: color-mix(in srgb, var(--pit-ink) 90%, var(--pit-paper));
@@ -1059,4 +1060,14 @@ textarea[aria-invalid="true"] {
   white-space: nowrap;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+.overdue {
+  color: var(--pit-overdue);
+  font-weight: 700;
+}
+.order-progress {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
 }
