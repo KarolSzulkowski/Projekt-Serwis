@@ -9,7 +9,8 @@ import {
   PanelLeft,
   ChevronRight,
   CalendarDays,
-  Warehouse,
+  UserRound,
+  BookOpen,
 } from "lucide-react";
 import {
   Sheet,
@@ -21,6 +22,7 @@ import { useResource } from "@/lib/client";
 const links = [
   ["/", "Dyspozytornia", LayoutDashboard],
   ["/zlecenia", "Zlecenia", ClipboardList],
+  ["/cennik", "Cennik usług", BookOpen],
   ["/ustawienia", "Ustawienia", Settings2],
 ];
 function Brand() {
@@ -89,10 +91,10 @@ export default function Shell({ children }) {
         <Brand />
         <Nav path={path} />
         <div className="workshop">
-          <Warehouse size={24} />
+          <UserRound size={24} />
           <div>
-            <strong>{account?.workshop || "Serwis Pitlane"}</strong>
-            <small>{account?.name || "Dyspozytor"}</small>
+            <strong>{account?.name || "Pracownik"}</strong>
+            <small>Konto pracownika</small>
           </div>
         </div>
       </aside>

@@ -57,5 +57,7 @@ Jedna sekwencja przy pierwszym pokazaniu danych. Nagłówek i pomiar pojawiają 
 ## Stany do zaprojektowania i sprawdzenia
 
 - **Analityka.** Szkielet odwzorowuje wczytywane wiersze. Brak zleceń daje akcję „Dodaj pierwsze zlecenie”. Pusty wynik filtrowania umożliwia wyczyszczenie filtrów. Błąd pobierania daje akcję „Spróbuj ponownie”. Jeden rekord demonstracyjny zawiera opis „Drgania kierownicy przy hamowaniu po rozgrzaniu układu — kontrola bicia tarcz przedniej osi i prowadnic zacisków”. Sprawdzamy go również na telefonie.
-- **Ustawienia.** Lewa nawigacja prowadzi do sekcji Konto, Rozliczenia, Powiadomienia i Strefa niebezpieczna. Testujemy długą nazwę firmy, pełny adres do faktury i długi adres e-mail. Błąd pola wyjaśnia sposób poprawy i jest powiązany z polem. Podczas zapisu przycisk pokazuje „Zapisywanie…” i blokuje kolejne wysłanie. „Zapisano” pojawia się po potwierdzeniu z serwera. Błąd zapisu zachowuje wpisane wartości. Potwierdzenie operacji destrukcyjnej wymienia jej obiekt i skutek, a początkowy fokus trafia na „Anuluj”.
-- **Materiał do odbioru.** Z rzeczywiście uruchomionej aplikacji zapisujemy widok analityki z danymi, pusty dashboard, sekcję rozliczeń i formularz z błędem walidacji. Osobny zrzut mobilny dokumentuje zachowanie długiego wiersza.
+- **Ustawienia.** Konto pracownika zawiera nazwę wyświetlaną, stały login i przycisk wylogowania. Druga sekcja steruje powiadomieniami. Podczas zapisu przycisk pokazuje „Zapisywanie…”, a sukces pojawia się po potwierdzeniu serwera.
+- **Cennik usług.** Lista grupuje usługi według rodzaju naprawy. Przy każdej usłudze podaj jednostkę i zakres cen brutto za robociznę. Kwoty są wyrównane do prawej.
+- **Logowanie.** Formularz aktywacji wymaga powtórzenia hasła. Kolejne logowania używają loginu i hasła.
+- **Materiał do odbioru.** Z uruchomionej aplikacji zapisz widok dyspozytorni na komputerze i telefonie, cennik oraz ustawienia pracownika.

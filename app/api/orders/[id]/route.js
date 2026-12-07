@@ -1,3 +1,4 @@
+import { employeeOnly } from "@/lib/auth";
 import { db, getOrder, updateOrder } from "@/lib/db";
 import { orderErrors } from "@/lib/model";
 import {
@@ -9,11 +10,11 @@ import {
   json,
 } from "@/lib/http";
 export const dynamic = "force-dynamic";
-export async function GET(_, ctx) {
+async function handleGET(_, ctx) {
   const order = getOrder(await orderId(ctx));
   return order ? json(order) : missing();
 }
-export async function PUT(req, ctx) {
+async function handlePUT(req, ctx) {
   const id = await orderId(ctx);
   const data = await readBody(req);
   if (!data) return invalidBody();
@@ -23,9 +24,15 @@ export async function PUT(req, ctx) {
   const updated = updateOrder(id, data);
   return updated ? json(updated) : missing();
 }
-export async function DELETE(_, ctx) {
+async function handleDELETE(_, ctx) {
   const result = db()
     .prepare("DELETE FROM orders WHERE id=?")
     .run(await orderId(ctx));
   return result.changes ? new Response(null, { status: 204 }) : missing();
 }
+
+export const GET = employeeOnly(handleGET);
+
+export const PUT = employeeOnly(handlePUT);
+
+export const DELETE = employeeOnly(handleDELETE);

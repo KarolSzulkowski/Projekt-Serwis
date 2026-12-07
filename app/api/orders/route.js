@@ -1,8 +1,9 @@
+import { employeeOnly } from "@/lib/auth";
 import { createOrder, listOrders, orderSorts } from "@/lib/db";
 import { orderErrors, statuses } from "@/lib/model";
 import { readBody, json, invalidBody, invalidFields } from "@/lib/http";
 export const dynamic = "force-dynamic";
-export function GET(request) {
+function handleGET(request) {
   const p = new URL(request.url).searchParams;
   const status = p.get("status") || "";
   const sort = p.get("sort") ?? "newest";
@@ -22,7 +23,7 @@ export function GET(request) {
     return json({ error: "Niepoprawny status lub zakres strony." }, 400);
   return json(listOrders((p.get("q") || "").trim(), status, page, size, sort));
 }
-export async function POST(request) {
+async function handlePOST(request) {
   const data = await readBody(request);
   if (!data) return invalidBody();
   const errors = orderErrors(data);
@@ -33,3 +34,7 @@ export async function POST(request) {
     headers: { Location: "/api/orders/" + order.id },
   });
 }
+
+export const GET = employeeOnly(handleGET);
+
+export const POST = employeeOnly(handlePOST);

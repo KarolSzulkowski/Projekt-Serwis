@@ -204,35 +204,33 @@ test("Wyszukiwanie i filtr statusu współdziałają w rejestrze", async ({
     page.getByRole("link", { name: ticket(order.id), exact: true }),
   ).toBeVisible();
 });
-test("Rozliczenia obsługują walidację, długie wartości, zapis i reset", async ({
+test("Konto pracownika zachowuje nazwę i pokazuje wyłącznie aktualne ustawienia", async ({
   page,
+  request,
 }) => {
   await page.goto("/ustawienia");
-  await page.getByRole("button", { name: "Rozliczenia" }).click();
-  const save = page.getByRole("button", { name: "Zapisz zmiany" });
-  await expect(save).toBeDisabled();
-  const company = "Serwis Mechaniki Precyzyjnej i Diagnostyki Pojazdów "
-    .repeat(3)
-    .trim();
-  await page.getByLabel("Nazwa firmy").fill(company);
-  await page.getByLabel("Adres do faktur").fill("Warsztatowa 18, Warszawa");
-  await page.getByLabel("E-mail do faktur").fill("brak");
-  await save.click();
-  await expect(page.getByLabel("E-mail do faktur")).toHaveAccessibleDescription(
-    "Podaj poprawny adres e-mail do faktur.",
+  await expect(page.getByRole("button", { name: "Rozliczenia" })).toHaveCount(
+    0,
   );
-  await page.getByLabel("E-mail do faktur").fill("biuro@example.org");
-  await save.click();
+  await expect(
+    page.getByRole("button", { name: "Strefa niebezpieczna" }),
+  ).toHaveCount(0);
+  await expect(page.getByLabel("Nazwa warsztatu")).toHaveCount(0);
+  const name = page.getByLabel("Nazwa użytkownika");
+  await name.fill("A");
+  await page.getByRole("button", { name: "Zapisz zmiany" }).click();
+  await expect(name).toHaveAttribute("aria-invalid", "true");
+  await name.fill("Anna Kowal");
+  await page.getByRole("button", { name: "Zapisz zmiany" }).click();
   await expect(page.getByText("Zapisano", { exact: true })).toBeVisible();
   await page.reload();
-  await page.getByRole("button", { name: "Rozliczenia" }).click();
-  await expect(page.getByLabel("Nazwa firmy")).toHaveValue(company);
-  await page.getByRole("button", { name: "Strefa niebezpieczna" }).click();
-  await page.getByRole("button", { name: "Usuń dane do faktur" }).click();
-  await page.getByRole("button", { name: "Potwierdź usunięcie" }).click();
-  await expect(page.getByText("Usunięto dane do faktur.")).toBeVisible();
-  await page.getByRole("button", { name: "Rozliczenia" }).click();
-  await expect(page.getByLabel("Nazwa firmy")).toBeEmpty();
+  await expect(name).toHaveValue("Anna Kowal");
+  const data = await (await request.get("/api/settings")).json();
+  expect(data.account).toEqual({ name: "Anna Kowal" });
+  expect(data.billing).toBeUndefined();
+  expect(
+    (await request.put("/api/settings/billing", { data: {} })).status(),
+  ).toBe(404);
 });
 test("Mobilne menu i długi wiersz mieszczą się na ekranie 360 px", async ({
   page,

@@ -1,24 +1,15 @@
 "use client";
 import { useState } from "react";
-import { UserRound, ReceiptText, Bell, TriangleAlert } from "lucide-react";
-import { FormField, PageTitle, Failure, Loading, Confirm } from "./Common";
+import { UserRound, Bell, LogOut } from "lucide-react";
+import { FormField, PageTitle, Failure, Loading } from "./Common";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { useResource, send, api } from "@/lib/client";
-import { defaultSettings, settingsErrors } from "@/lib/model";
+import { settingsErrors } from "@/lib/model";
 const sections = [
   ["account", "Konto", UserRound],
-  ["billing", "Rozliczenia", ReceiptText],
   ["notifications", "Powiadomienia", Bell],
-  ["danger", "Strefa niebezpieczna", TriangleAlert],
 ];
-const labels = {
-  name: "Nazwa użytkownika",
-  workshop: "Nazwa warsztatu",
-  company: "Nazwa firmy",
-  address: "Adres do faktur",
-  email: "E-mail do faktur",
-};
 function SettingsForm({ initial }) {
   const [selected, setSelected] = useState("account"),
     [saved, setSaved] = useState(initial),
@@ -61,18 +52,14 @@ function SettingsForm({ initial }) {
       setBusy(false);
     }
   }
-  async function resetBilling() {
+  async function logout() {
     setBusy(true);
-    setMessage("");
     try {
-      await api("/api/settings/billing", { method: "DELETE" });
-      setSaved({ ...saved, billing: defaultSettings.billing });
-      setDraft({ ...draft, billing: defaultSettings.billing });
-      setMessage("Usunięto dane do faktur.");
-    } catch (e) {
-      setMessage(e.message);
-    } finally {
+      await api("/api/session", { method: "DELETE" });
+      window.location.replace("/logowanie");
+    } catch (error) {
       setBusy(false);
+      setMessage(error.message);
     }
   }
   return (
@@ -96,51 +83,41 @@ function SettingsForm({ initial }) {
           <Icon size={20} />
           <h2>{title}</h2>
         </div>
-        {key === "danger" ? (
-          <>
+        <form noValidate onSubmit={submit}>
+          <fieldset disabled={busy}>
+            {key === "notifications" ? (
+              <label className="switchline" htmlFor="pickup">
+                Pokaż na pulpicie powiadomienie o zleceniach do odbioru
+                <Switch
+                  id="pickup"
+                  checked={value.pickup}
+                  onCheckedChange={(v) => change("pickup", v)}
+                />
+              </label>
+            ) : (
+              <FormField
+                id="name"
+                label="Nazwa użytkownika"
+                error={errors.name}
+                value={value.name}
+                maxLength={80}
+                onChange={(e) => change("name", e.target.value)}
+              />
+            )}
+          </fieldset>
+          <Button disabled={busy || !dirty} type="submit" className="action">
+            {busy ? "Zapisywanie…" : "Zapisz zmiany"}
+          </Button>
+        </form>
+        {key === "account" && (
+          <div className="account-session">
             <p>
-              Usunięcie danych do faktur wyczyści nazwę firmy, adres i e-mail
-              zapisane w rozliczeniach warsztatu.
+              Login <strong>pracownik</strong>
             </p>
-            <Confirm
-              trigger="Usuń dane do faktur"
-              title="Usunąć dane rozliczeniowe?"
-              detail="Trwale usuniesz dane firmy używane do wystawiania faktur."
-              action="Potwierdź usunięcie"
-              onConfirm={resetBilling}
-              disabled={busy || !Object.values(saved.billing).some(Boolean)}
-            />
-          </>
-        ) : (
-          <form noValidate onSubmit={submit}>
-            <fieldset disabled={busy}>
-              {key === "notifications" ? (
-                <label className="switchline" htmlFor="pickup">
-                  Pokaż na pulpicie powiadomienie o zleceniach do odbioru
-                  <Switch
-                    id="pickup"
-                    checked={value.pickup}
-                    onCheckedChange={(v) => change("pickup", v)}
-                  />
-                </label>
-              ) : (
-                Object.keys(value).map((field) => (
-                  <FormField
-                    key={field}
-                    id={field}
-                    label={labels[field]}
-                    error={errors[field]}
-                    value={value[field]}
-                    type={field === "email" ? "email" : "text"}
-                    onChange={(e) => change(field, e.target.value)}
-                  />
-                ))
-              )}
-            </fieldset>
-            <Button disabled={busy || !dirty} type="submit" className="action">
-              {busy ? "Zapisywanie…" : "Zapisz zmiany"}
+            <Button disabled={busy} onClick={logout}>
+              <LogOut size={16} /> Wyloguj się
             </Button>
-          </form>
+          </div>
         )}
         {message && (
           <p role="status" className="message">
