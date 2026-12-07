@@ -1,5 +1,6 @@
 # Pitlane · Serwis samochodowy
-Aplikacja webowa dla dyspozytora niezależnego warsztatu. Dyspozytor przyjmuje samochód, zapisuje usterkę, szacuje koszt i wskazuje termin odbioru. Rejestr pozwala śledzić przebieg naprawy od przyjęcia po wydanie pojazdu. Dane trafiają do lokalnej bazy SQLite.
+
+Projekt serwisu samochodowego (Projekt-Serwis). Aplikacja webowa dla dyspozytora niezależnego warsztatu. Dyspozytor przyjmuje samochód, zapisuje usterkę, szacuje koszt i wskazuje termin odbioru. Rejestr pozwala śledzić przebieg naprawy od przyjęcia po wydanie pojazdu. Dane trafiają do lokalnej bazy SQLite.
 
 ## Wykorzystane frameworki
 
