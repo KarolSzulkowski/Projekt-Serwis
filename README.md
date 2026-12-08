@@ -24,7 +24,7 @@ Na Linux/macOS użyj `cp .env.example .env`. Otwórz http://127.0.0.1:3000. Impo
 
 ### Pierwsze logowanie
 
-Przy pierwszym wejściu lokalny warsztat wyświetli formularz aktywacji. Ustal i potwierdź własne hasło (10–128 znaków) dla loginu `pracownik`. Konto jest wspólne dla jednego stanowiska. Nazwę wyświetlaną można zmienić w ustawieniach konta. Sesja trwa do ośmiu godzin. Przycisk „Wyloguj się” kończy ją natychmiast.
+Przy pierwszym wejściu lokalny warsztat wyświetli formularz aktywacji. Wpisz hasło: `haslo12345` dla loginu `pracownik`. Konto jest wspólne dla jednego stanowiska. Nazwę wyświetlaną można zmienić w ustawieniach konta. Sesja trwa do ośmiu godzin. Przycisk „Wyloguj się” kończy ją natychmiast.
 
 ### Wersja produkcyjna
 
