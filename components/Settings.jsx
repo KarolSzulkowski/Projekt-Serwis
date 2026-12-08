@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import "./account.css";
 import { UserRound, Bell, LogOut } from "lucide-react";
 import { FormField, PageTitle, Failure, Loading } from "./Common";
 import { Switch } from "@/components/ui/switch";

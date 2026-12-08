@@ -33,7 +33,7 @@ test("Karta przesuwa zlecenie o jeden etap i usuwa alarm po wydaniu", async ({
   await page.goto("/zlecenia/" + order.id);
   await expect(page.getByText(/01\.01\.2000 · Po terminie/)).toHaveCSS(
     "color",
-    "rgb(255, 148, 148)",
+    "rgb(180, 35, 53)",
   );
   for (const status of ["W naprawie", "Do odbioru", "Wydane"]) {
     await page.getByRole("button", { name: "Zmień na: " + status }).click();
@@ -69,8 +69,35 @@ test("Rejestr oznacza tylko otwarte zlecenia z wcześniejszym terminem", async (
   );
   await expect(page.locator("tbody .overdue")).toHaveCSS(
     "color",
-    "rgb(255, 148, 148)",
+    "rgb(180, 35, 53)",
   );
+});
+test("Pulpit prowadzi do zaległych odbiorów, a wyszukiwarka przekazuje frazę do rejestru", async ({
+  page,
+  request,
+}) => {
+  const customer = randomUUID();
+  const late = await create(request, { customer, due: "2000-01-01" });
+  const issued = await create(request, {
+    customer,
+    due: "2000-01-01",
+    status: "Wydane",
+  });
+  await page.goto("/");
+  await page.locator('a[href="/zlecenia?overdue=1"]').click();
+  await page.getByLabel("Szukaj zlecenia").fill(customer);
+  await expect(page.locator("tbody .idcell")).toHaveText([ticket(late.id)]);
+  await page.goto("/cennik");
+  await page.keyboard.press("/");
+  const search = page.getByLabel("Przeszukaj rejestr");
+  await expect(search).toBeFocused();
+  await search.fill(customer);
+  await search.press("Enter");
+  await expect(page.getByLabel("Szukaj zlecenia")).toHaveValue(customer);
+  await expect(page.locator("tbody .idcell")).toHaveText([
+    ticket(issued.id),
+    ticket(late.id),
+  ]);
 });
 test("Pusta dyspozytornia prowadzi do przyjęcia pierwszego pojazdu", async ({
   page,

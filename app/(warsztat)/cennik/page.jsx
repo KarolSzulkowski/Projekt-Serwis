@@ -1,4 +1,5 @@
 import { PageTitle } from "@/components/Common";
+import "@/components/account.css";
 const groups = [
   [
     "Obsługa okresowa",

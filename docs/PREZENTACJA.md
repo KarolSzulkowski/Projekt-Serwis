@@ -3,7 +3,7 @@ Otwórz wersję produkcyjną po `npm run demo`, `npm run build` i `npm start`. W
 
 | Czas | Co pokazać |
 |---|---|
-| 0:00–1:00 | Zaloguj się jako pracownik i otwórz dyspozytornię. Wyjaśnij, kto przyjmuje pojazdy i co oznaczają „Otwarte zlecenia”. To suma trzech statusów przed wydaniem pojazdu. Słupki liczą zlecenia według daty utworzenia. |
+| 0:00–1:00 | Zaloguj się jako pracownik i otwórz dyspozytornię. Wyjaśnij, kto przyjmuje pojazdy i co oznaczają „Otwarte zlecenia”. To suma trzech statusów przed wydaniem pojazdu. Słupki liczą zlecenia według daty utworzenia. Kliknij „Po terminie odbioru”, aby przejść do listy zaległych odbiorów. |
 | 1:00–2:30 | Kliknij „Nowe zlecenie”, spróbuj zapisać pusty formularz. Następnie wybierz markę Toyota i model Yaris. Wpisz WA DEMO, Anna Kot, „Wymiana oleju” i 345,67 zł. Zapisz i wskaż indywidualny numer w adresie karty. |
 | 2:30–4:00 | Zmień status na „Do odbioru”. Wróć do rejestru, wyszukaj WA DEMO i otwórz kartę ponownie. Przy usuwaniu najpierw anuluj, następnie potwierdź i pokaż odświeżoną listę. |
 | 4:00–5:00 | Otwórz cennik i wskaż zakres robocizny za wymianę oleju. W ustawieniach zapisz nazwę wyświetlaną pracownika. Na wąskim ekranie otwórz menu i ukaż długi opis usterki. |

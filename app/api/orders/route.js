@@ -6,6 +6,9 @@ export const dynamic = "force-dynamic";
 function handleGET(request) {
   const p = new URL(request.url).searchParams;
   const status = p.get("status") || "";
+  const overdue = p.get("overdue") ?? "0";
+  if (!["0", "1"].includes(overdue))
+    return json({ error: "Niepoprawny filtr terminu odbioru." }, 400);
   const sort = p.get("sort") ?? "newest";
   if (!Object.hasOwn(orderSorts, sort))
     return json({ error: "Nieznany porządek sortowania." }, 400);
@@ -21,7 +24,16 @@ function handleGET(request) {
     size > 100
   )
     return json({ error: "Niepoprawny status lub zakres strony." }, 400);
-  return json(listOrders((p.get("q") || "").trim(), status, page, size, sort));
+  return json(
+    listOrders(
+      (p.get("q") || "").trim(),
+      status,
+      page,
+      size,
+      sort,
+      overdue === "1",
+    ),
+  );
 }
 async function handlePOST(request) {
   const data = await readBody(request);

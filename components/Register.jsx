@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Search } from "lucide-react";
+import { Search, ChevronLeft, ChevronRight, AlarmClock } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useResource } from "@/lib/client";
@@ -13,17 +13,32 @@ import {
   Loading,
   Failure,
 } from "./Common";
-export default function Register({ initialStatus, removed }) {
-  const [q, setQ] = useState(""),
+export default function Register({
+  initialStatus,
+  initialQ,
+  initialOverdue,
+  removed,
+}) {
+  const [q, setQ] = useState(initialQ),
+    [overdue, setOverdue] = useState(initialOverdue),
     [status, setStatus] = useState(initialStatus),
     [sort, setSort] = useState("created-desc"),
     [page, setPage] = useState(1);
   const { data, error, reload } = useResource(
-    "/api/orders?" + new URLSearchParams({ q, status, sort, page, size: 8 }),
+    "/api/orders?" +
+      new URLSearchParams({
+        q,
+        status,
+        sort,
+        page,
+        size: 8,
+        overdue: overdue ? "1" : "0",
+      }),
   );
   const clear = () => {
     setQ("");
     setStatus("");
+    setOverdue(false);
     setPage(1);
   };
   return (
@@ -36,75 +51,102 @@ export default function Register({ initialStatus, removed }) {
           Usunięto zlecenie.
         </p>
       )}
-      <div className="toolbar">
-        <label className="searchbox">
-          <Search size={18} />
-          <Input
-            aria-label="Szukaj zlecenia"
-            placeholder="Szukaj pojazdu, rejestracji lub usługi"
-            value={q}
-            onChange={(e) => {
-              setQ(e.target.value);
-              setPage(1);
-            }}
-          />
-        </label>
-        <select
-          aria-label="Filtr statusu"
-          value={status}
-          onChange={(e) => {
-            setStatus(e.target.value);
-            setPage(1);
-          }}
-        >
-          <option value="">Wszystkie statusy</option>
-          {statuses.map((s) => (
-            <option key={s}>{s}</option>
-          ))}
-        </select>
-        <label className="register-sort">
-          Sortowanie
-          <select
-            value={sort}
-            onChange={(e) => {
-              setSort(e.target.value);
+      <section className="jobs-register" aria-label="Lista zleceń">
+        <div className="jobs-tools">
+          <label className="jobs-search">
+            <span>Szukaj</span>
+            <div className="jobs-search-input">
+              <Search size={17} aria-hidden="true" />
+              <Input
+                aria-label="Szukaj zlecenia"
+                placeholder="Szukaj pojazdu, rejestracji lub usługi"
+                value={q}
+                onChange={(e) => {
+                  setQ(e.target.value);
+                  setPage(1);
+                }}
+              />
+            </div>
+          </label>
+          <label>
+            <span>Status</span>
+            <select
+              aria-label="Filtr statusu"
+              value={status}
+              onChange={(e) => {
+                setStatus(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">Wszystkie statusy</option>
+              {statuses.map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <span>Sortowanie</span>
+            <select
+              value={sort}
+              onChange={(e) => {
+                setSort(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="created-desc">Najnowsze przyjęcia</option>
+              <option value="created-asc">Najstarsze przyjęcia</option>
+              <option value="price-asc">Najniższa wycena</option>
+              <option value="price-desc">Najwyższa wycena</option>
+              <option value="due-asc">Najwcześniejszy odbiór</option>
+              <option value="due-desc">Najpóźniejszy odbiór</option>
+            </select>
+          </label>
+        </div>
+        <div className="jobs-filter-row">
+          <button
+            type="button"
+            className="jobs-late-toggle"
+            aria-pressed={overdue}
+            onClick={() => {
+              setOverdue(!overdue);
               setPage(1);
             }}
           >
-            <option value="created-desc">Przyjęcie · od najnowszych</option>
-            <option value="created-asc">Przyjęcie · od najstarszych</option>
-            <option value="price-asc">Wycena · od najniższej</option>
-            <option value="price-desc">Wycena · od najwyższej</option>
-            <option value="due-asc">Odbiór · najwcześniejszy termin</option>
-            <option value="due-desc">Odbiór · najpóźniejszy termin</option>
-          </select>
-        </label>
-      </div>
-      {error ? (
-        <Failure message={error} retry={reload} />
-      ) : !data ? (
-        <Loading />
-      ) : data.items.length ? (
-        <>
-          <OrdersTable items={data.items} showDates />
-          <div className="pagination">
-            <Button disabled={page === 1} onClick={() => setPage(page - 1)}>
-              Poprzednia
-            </Button>
-            <span>
-              {page} / {Math.ceil(data.total / data.size)} · {data.total} zleceń
-            </span>
-            <Button
-              disabled={page * data.size >= data.total}
-              onClick={() => setPage(page + 1)}
-            >
-              Następna
-            </Button>
-          </div>
-        </>
-      ) : (
-        <Empty filtered={q || status} clear={clear} />
-      )}
+            <AlarmClock size={15} /> Po terminie
+          </button>
+          {(q || status || overdue) && (
+            <button className="jobs-reset" onClick={clear}>
+              Usuń filtry
+            </button>
+          )}
+        </div>
+        {error ? (
+          <Failure message={error} retry={reload} />
+        ) : !data ? (
+          <Loading />
+        ) : data.items.length ? (
+          <>
+            <OrdersTable items={data.items} showDates />
+            <div className="jobs-pages">
+              <Button disabled={page === 1} onClick={() => setPage(page - 1)}>
+                <ChevronLeft size={16} /> Poprzednia
+              </Button>
+              <span>
+                {page} / {Math.ceil(data.total / data.size)} · {data.total}{" "}
+                zleceń
+              </span>
+              <Button
+                disabled={page * data.size >= data.total}
+                onClick={() => setPage(page + 1)}
+              >
+                Następna <ChevronRight size={16} />
+              </Button>
+            </div>
+          </>
+        ) : (
+          <Empty filtered={q || status || overdue} clear={clear} />
+        )}
+      </section>
     </>
   );
 }

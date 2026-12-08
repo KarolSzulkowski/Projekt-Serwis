@@ -1,64 +1,35 @@
-# Pitlane — zasady interfejsu serwisu samochodowego
+# Pitlane · interfejs stanowiska serwisowego
 
-## Kierunek techniczny
+## Układ i hierarchia
 
-Punktem odniesienia dla identyfikacji jest tablica dyspozytora warsztatu. Z kilku kroków widać liczbę otwartych napraw. Z bliska można odczytać numer zlecenia, termin odbioru i kwotę. Nazwę auta i opis usterki wyrównujemy do lewej, a kwoty do prawej z cyframi tabelarycznymi. Bursztyn kieruje wzrok na czynność lub pozycję wymagającą uwagi.
+Panel ma jasny obszar roboczy i stałą, ciemną nawigację. Pracownik przechodzi między dyspozytornią, zleceniami, cennikiem i ustawieniami. Na telefonie te same miejsca udostępnia wysuwane menu. Nazwa zalogowanego pracownika prowadzi do ustawień konta. Globalne wyszukiwanie na komputerze otwiera rejestr z wpisaną frazą. Klawisz / ustawia fokus w wyszukiwarce.
 
-## Audyt repozytorium
+Najważniejszą akcję widoku wyróżnia kobaltowy przycisk. Status naprawy zawsze ma etykietę tekstową. Przeterminowane otwarte zlecenie ma czerwone oznaczenie „Po terminie”. Na dyspozytorni liczby i wykresy pochodzą z bazy danych warsztatu.
 
-W chwili audytu `package.json` zawiera Next.js 16.5.0, React 19.3.1, Bootstrap 5.3.9, Lucide React i lokalny pakiet DM Sans. `jsconfig.json` mapuje `@/*` na katalog główny. Repozytorium jest na etapie konfiguracji. Brakuje plików komponentów aplikacji, `globals.css`, konfiguracji Tailwind oraz `components.json`. Poniższe ścieżki shadcn/ui i React Bits są docelowymi ścieżkami importu.
+## Kolory i typografia
 
-## Typografia i rytm
-
-| Token | Krój | Zastosowanie |
+| Token | Wartość | Rola |
 |---|---|---|
-| `--font-display` | Barlow Condensed | Nagłówek lub najważniejszy wynik w wadze 800. Duża liczba pomocnicza w wadze 200. |
-| `--font-body` | DM Sans | Opisy napraw, etykiety, formularze i treść komunikatów. Waga 400 dla tekstu ciągłego. |
-| `--font-mono` | IBM Plex Mono | Rejestracje, numery zleceń, godziny i kwoty. Cyfry tabelaryczne. |
+| `--pit-ink` | `#183638` | Ciemny tekst |
+| `--pit-signal` | `#2856C9` | Główna akcja i nawigacja po danych |
+| `--floor` | `#F5F6F4` | Tło przestrzeni roboczej |
+| `--surface` | `#FFFFFF` | Formularze, tabele, panele |
+| `--side` | `#172F33` | Nawigacja boczna |
+| `--pit-overdue` | `#B42335` | Przekroczony termin odbioru |
 
-Odstępy są wielokrotnością 8 px. Podstawowa para wielkości to 16 i 48 px, ze skokiem 3×. Nagłówki mniejszych sekcji zachowują 16 px i zyskują wagę 800 oraz większy odstęp nad sekcją. Cienkie znaki rezerwujemy dla dużych liczb. Wszystkie kroje muszą obsługiwać polskie znaki i ładować się lokalnie. Zakazane rodziny to Inter, Roboto, Open Sans, Arial i system-ui.
+DM Sans służy do czytania, nawigacji i tytułów. IBM Plex Mono wyróżnia dane techniczne i identyfikatory. Stosuj cyfry tabelaryczne tam, gdzie wartości są porównywane w kolumnie. Białe powierzchnie oddzielają grupy robocze, a odstęp i krój pisma wyznaczają hierarchię. Zdjęcie wnętrza warsztatu na ekranie logowania to lokalny plik `public/warsztat.jpg`, wygenerowany w ImageGen.
 
-## Paleta
+## Rytm stanowiska pracy
 
-| Token CSS | Wartość | Rola |
-|---|---|---|
-| `--pit-ink` | `#102A2A` | Dominujący ciemny petrol. Tło obszaru roboczego i tekst na bursztynie. |
-| `--pit-signal` | `#FFC247` | Jedyny akcent. Główna akcja, fokus klawiatury, aktywny pomiar. |
-| `--pit-overdue` | `#FF9494` | Przekroczony termin odbioru otwartego zlecenia, z tekstem „Po terminie”. |
-| `--pit-paper` | `#F3F0E7` | Neutralny jasny tekst i etykiety na ciemnym tle. |
+Podstawowa jednostka odstępu ma 8 px. Grupuj powiązane dane co 8 px, oddzielaj sekcje odstępem 16 lub 24 px. Tytuły i główne liczniki mają skalę około trzykrotnie większą od etykiet. Unikaj fontów Inter, Roboto, Open Sans, Arial i system-ui, fioletowych gradientów, trzech jednakowych kart w szeregu i cieni jako domyślnego sposobu oddzielania treści.
 
-Komponenty pobierają kolory ze zmiennych CSS. Drugorzędny tekst, linie i nieaktywne powierzchnie powstają przez mieszanie neutralnego tekstu z tłem. Delikatna podziałka może prowadzić oko wzdłuż osi wykresu. Obszary formularzy i tabele mają spokojne tło. Błędy, stan zapisu i statusy napraw mają własne etykiety oraz rozróżnialne znaki. Fokus musi być widoczny także na bursztynowym przycisku.
+## Komponenty projektu
 
-Wykluczone są fioletowe i indygo gradienty na bieli, trzy zaokrąglone karty w rzędzie, wyśrodkowany hero z trzema kartami oraz seryjne cienie o kryciu 0,1. Hierarchię budujemy typografią, wyrównaniem i odstępami. Cienka linia ma uzasadnienie tam, gdzie pomaga śledzić dane w tabeli.
+- `@/components/Shell` obsługuje nawigację, nagłówek, wyszukiwanie i skrót do konta.
+- `@/components/Common` udostępnia tabelę zleceń, status, termin odbioru, nagłówek strony, pola formularzy i potwierdzenia.
+- Prymitywy shadcn/ui w `@/components/ui` zapewniają pola, przyciski, przełączniki, szkielety i okna dialogowe. Formularz zlecenia używa siatki Bootstrap.
+- Animowany licznik pochodzi z `@/components/react-bits/CountUp`. Przy ograniczonym ruchu pokazuj od razu wartość końcową.
 
-## Układ i referencje
+## Kontrola widoków
 
-Dashboard i ustawienia wymagają dwóch referencji. W wiadomości są miejsca do ich wklejenia. Po otrzymaniu wzorców należy odczytać strukturę nawigacji bocznej i górnej, gęstość paneli, wysokość wierszy oraz relacje między nagłówkami i danymi. Zachowujemy te relacje w wybranych krojach i kolorach Pitlane. Do czasu otrzymania wzorców wymiary układu pozostają otwarte.
-
-Na telefonie nawigacja ma być dostępna z klawiatury i dotyku. Kolejność informacji w zleceniu pozostaje czytelna po zmianie szerokości. Długi opis zawija się, a akcje zachowują widoczne etykiety. Przy szerokości 360 px cała strona powinna mieścić się w oknie.
-
-## Komponenty i sposób użycia
-
-| Zadanie | Import lub źródło |
-|---|---|
-| Responsywna siatka i odstępy | `bootstrap/dist/css/bootstrap.min.css`, import raz w głównym layoucie. Tokeny Pitlane nadpisują motyw. |
-| Ikony akcji | Nazwane importy z `lucide-react`. Przycisk z samą ikoną wymaga nazwy dostępnej dla czytnika. |
-| Przyciski i pola formularza | shadcn/ui, docelowo `@/components/ui/button`, `@/components/ui/field`, `@/components/ui/input`, `@/components/ui/switch`. Wspólne pola dla formularzy zleceń i ustawień. |
-| Potwierdzenie, nawigacja mobilna i ładowanie | shadcn/ui, docelowo `@/components/ui/alert-dialog`, `@/components/ui/sheet`, `@/components/ui/skeleton`. |
-| Licznik przy pierwszym załadowaniu danych | React Bits, docelowo `@/components/react-bits/CountUp`, wariant React z CSS. [Count Up](https://reactbits.dev/text-animations/count-up) |
-
-Przed budową każdego widoku przeczytaj ten plik i sprawdź dostępne komponenty. Każdy nowy komponent współdzielony wpisz tutaj pod jego rzeczywistą ścieżką. Zachowaj obsługę fokusu, Escape i powrotu do przycisku otwierającego w oknach dialogowych. [Alert Dialog](https://ui.shadcn.com/docs/components/base/alert-dialog)
-
-## Ruch
-
-W implementacji przyjęto pasek górny 64 px i boczną nawigację 224 px na szerokim ekranie. Po akceptacji kierunku projekt nie otrzymał zewnętrznych referencji. Zrzuty w `docs/img` dokumentują przyjęty układ. Wszystkie ścieżki prymitywów z tabeli powyżej istnieją w repozytorium. `@/components/Common` udostępnia FormField, Confirm, OrdersTable, Status, Empty, Loading i Failure. Nawigację współdzielą strony opakowane przez `@/components/Shell`.
-
-Jedna sekwencja przy pierwszym pokazaniu danych. Nagłówek i pomiar pojawiają się przed rejestrem, w odstępie 80 ms. React Bits animuje jeden wynik. Zmiana filtra i zapis formularza zachowują stabilną pozycję treści. Przy `prefers-reduced-motion` od razu pokazujemy końcową wartość. Czytnik ekranu otrzymuje wynik raz.
-
-## Stany do zaprojektowania i sprawdzenia
-
-- **Analityka.** Szkielet odwzorowuje wczytywane wiersze. Brak zleceń daje akcję „Dodaj pierwsze zlecenie”. Pusty wynik filtrowania umożliwia wyczyszczenie filtrów. Błąd pobierania daje akcję „Spróbuj ponownie”. Jeden rekord demonstracyjny zawiera opis „Drgania kierownicy przy hamowaniu po rozgrzaniu układu — kontrola bicia tarcz przedniej osi i prowadnic zacisków”. Sprawdzamy go również na telefonie.
-- **Ustawienia.** Konto pracownika zawiera nazwę wyświetlaną, stały login i przycisk wylogowania. Druga sekcja steruje powiadomieniami. Podczas zapisu przycisk pokazuje „Zapisywanie…”, a sukces pojawia się po potwierdzeniu serwera.
-- **Cennik usług.** Lista grupuje usługi według rodzaju naprawy. Przy każdej usłudze podaj jednostkę i zakres cen brutto za robociznę. Kwoty są wyrównane do prawej.
-- **Logowanie.** Formularz aktywacji wymaga powtórzenia hasła. Kolejne logowania używają loginu i hasła.
-- **Materiał do odbioru.** Z uruchomionej aplikacji zapisz widok dyspozytorni na komputerze i telefonie, cennik oraz ustawienia pracownika.
+Sprawdź komputer i ekran o szerokości 360 px, obsługę klawiaturą, długie nazwy oraz stany ładowania, błędu i braku wyników. Rejestr musi zachować filtrowanie, sortowanie i paginację. W zleceniu sprawdź każdy etap naprawy, wycenę, edycję i potwierdzenie usunięcia. Na ekranie konta zachowaj walidację, potwierdzenie zapisu i wylogowanie. W cenniku utrzymaj jednostkę rozliczenia i zakres cen brutto przy każdej usłudze.

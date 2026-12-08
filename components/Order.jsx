@@ -2,7 +2,17 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Pencil } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Pencil,
+  CarFront,
+  Wrench,
+  NotebookPen,
+  UserRound,
+  CalendarDays,
+  Receipt,
+} from "lucide-react";
 import { useResource, useToday, send, api } from "@/lib/client";
 import { orderErrors, dayKey, money, statuses, ticket } from "@/lib/model";
 import {
@@ -24,7 +34,6 @@ import { Button } from "@/components/ui/button";
 const textFields = [
   ["plate", "Numer rejestracyjny"],
   ["customer", "Klient"],
-  ["due", "Termin odbioru"],
 ];
 function Back({ href = "/zlecenia", children = "Rejestr zleceń" }) {
   return (
@@ -106,9 +115,11 @@ export function OrderForm({ order }) {
       <PageTitle
         title={order ? "Edycja " + ticket(order.id) : "Nowe zlecenie"}
       />
-      <form noValidate onSubmit={submit} className="order-form">
+      <form noValidate onSubmit={submit} className="job-form">
         <fieldset disabled={busy}>
-          <legend>Dane zlecenia</legend>
+          <legend>
+            <CarFront size={19} /> Pojazd i klient
+          </legend>
           <div className="row g-4">
             <div className="col-md-6">
               <FormField id="make" label="Marka" error={errors.make}>
@@ -174,16 +185,23 @@ export function OrderForm({ order }) {
               )}
             </div>
             {textFields.map(([key, label]) => (
-              <div className="col-md-4" key={key}>
+              <div className="col-md-6" key={key}>
                 <FormField
                   id={key}
                   label={label}
                   error={errors[key]}
-                  type={key === "due" ? "date" : "text"}
+                  type="text"
                   {...input(key)}
                 />
               </div>
             ))}
+          </div>
+        </fieldset>
+        <fieldset disabled={busy}>
+          <legend>
+            <Wrench size={19} /> Naprawa
+          </legend>
+          <div className="row g-4">
             <div className="col-12">
               <FormField
                 id="service"
@@ -194,7 +212,16 @@ export function OrderForm({ order }) {
                 {(attr) => <textarea rows={2} {...attr} />}
               </FormField>
             </div>
-            <div className="col-md-6">
+            <div className="col-lg-4 col-md-6">
+              <FormField
+                id="due"
+                label="Termin odbioru"
+                type="date"
+                error={errors.due}
+                {...input("due")}
+              />
+            </div>
+            <div className="col-lg-4 col-md-6">
               <FormField
                 id="status"
                 label="Status naprawy"
@@ -210,7 +237,7 @@ export function OrderForm({ order }) {
                 )}
               </FormField>
             </div>
-            <div className="col-md-6">
+            <div className="col-lg-4 col-md-6">
               <FormField
                 id="cents"
                 label="Wycena brutto (zł)"
@@ -233,7 +260,7 @@ export function OrderForm({ order }) {
           </div>
         </fieldset>
         {message && <p role="alert">{message}</p>}
-        <div className="actions">
+        <div className="job-form-actions">
           <Button disabled={busy} className="action" type="submit">
             {busy ? "Zapisywanie…" : "Zapisz zlecenie"}
           </Button>
@@ -298,41 +325,81 @@ export function OrderView({ id, edit, saved }) {
           Zapisano zlecenie.
         </p>
       )}
-      <section className="record">
-        <div className="order-progress">
+      <article className="job-sheet" aria-label="Karta naprawy">
+        <header className="job-sheet-head">
+          <div className="job-identity">
+            <span className="job-car-icon" aria-hidden="true">
+              <CarFront size={28} />
+            </span>
+            <div>
+              <h2>{order.vehicle}</h2>
+              <p className="job-plate">{order.plate}</p>
+            </div>
+          </div>
           <span aria-live="polite">
             <Status value={order.status} />
           </span>
-          {nextStatus && (
+        </header>
+        <div className="job-sheet-body">
+          <section className="job-description">
+            <h3>
+              <Wrench size={18} /> Usługa lub zgłoszona usterka
+            </h3>
+            <p>{order.service}</p>
+            <h3>
+              <NotebookPen size={18} /> Notatki mechanika
+            </h3>
+            <p className={order.notes ? "" : "job-note-empty"}>
+              {order.notes || "Brak notatek"}
+            </p>
+          </section>
+          <dl className="job-facts">
+            <div>
+              <dt>
+                <UserRound size={16} /> Klient
+              </dt>
+              <dd>{order.customer}</dd>
+            </div>
+            <div>
+              <dt>
+                <CalendarDays size={16} /> Data przyjęcia
+              </dt>
+              <dd>
+                <time dateTime={order.created}>
+                  {order.created.split("-").reverse().join(".")}
+                </time>
+              </dd>
+            </div>
+            <div>
+              <dt>
+                <CalendarDays size={16} /> Termin odbioru
+              </dt>
+              <dd>
+                <PickupDate order={order} today={today} />
+              </dd>
+            </div>
+            <div>
+              <dt>
+                <Receipt size={16} /> Wycena brutto
+              </dt>
+              <dd className="job-total">{money(order.cents)}</dd>
+            </div>
+          </dl>
+        </div>
+        {nextStatus && (
+          <footer className="job-sheet-actions">
             <Button
               type="button"
               className="action"
               disabled={busy}
               onClick={advance}
             >
-              <ArrowRight size={16} />{" "}
-              {busy ? "Zapisywanie…" : "Zmień na: " + nextStatus}
+              {busy ? "Zapisywanie…" : "Zmień na: " + nextStatus}{" "}
+              <ArrowRight size={16} />
             </Button>
-          )}
-        </div>
-        <h2>{order.vehicle}</h2>
-        <p className="plate">{order.plate}</p>
-        <dl>
-          {[
-            ["Klient", order.customer],
-            ["Data przyjęcia", order.created],
-            ["Termin odbioru", <PickupDate order={order} today={today} />],
-            ["Wycena brutto", money(order.cents)],
-            ["Usługa lub zgłoszona usterka", order.service],
-            ["Notatki mechanika", order.notes || "Brak notatek"],
-          ].map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+          </footer>
+        )}
+      </article>
       {message && <p role="alert">{message}</p>}
       <Confirm
         trigger="Usuń zlecenie"

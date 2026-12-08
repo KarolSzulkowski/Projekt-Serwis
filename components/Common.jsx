@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
+import "./orders.css";
 import {
-  ArrowUpRight,
+  ChevronRight,
   Plus,
   ClipboardList,
   TriangleAlert,
@@ -80,7 +81,7 @@ const icons = [Clock3, Wrench, Check, CheckCheck];
 export function Status({ value }) {
   const Icon = icons[statuses.indexOf(value)] || Clock3;
   return (
-    <span className={"status s" + statuses.indexOf(value)}>
+    <span className={"job-status job-status-" + statuses.indexOf(value)}>
       <Icon size={14} />
       {value}
     </span>
@@ -92,16 +93,25 @@ function shortDate(day) {
 export function OrdersTable({ items, showDates = false }) {
   const today = useToday();
   return (
-    <table className="orders-table">
+    <table className={"jobs-table" + (showDates ? " jobs-table-register" : "")}>
       <thead>
         <tr>
-          {["Zlecenie", "Pojazd / usługa", "Status", "Wycena", ""].map(
-            (h, i) => (
-              <th key={i} scope="col">
-                {h || <span className="visually-hidden">Szczegóły</span>}
-              </th>
-            ),
-          )}
+          <th scope="col" className="jobs-id-head">
+            Zlecenie
+          </th>
+          <th scope="col">Pojazd i usługa</th>
+          <th scope="col" className="jobs-dates-head">
+            {showDates ? "Terminy" : "Termin odbioru"}
+          </th>
+          <th scope="col" className="jobs-state-head">
+            Status
+          </th>
+          <th scope="col" className="jobs-cost-head">
+            Wycena
+          </th>
+          <th scope="col" className="jobs-open-head">
+            <span className="visually-hidden">Szczegóły</span>
+          </th>
         </tr>
       </thead>
       <tbody>
@@ -110,29 +120,39 @@ export function OrdersTable({ items, showDates = false }) {
             <td className="idcell">
               <Link href={"/zlecenia/" + o.id}>{ticket(o.id)}</Link>
             </td>
-            <td className="vehicle">
+            <td className="jobs-vehicle">
               <strong>{o.vehicle}</strong>
               <small>{o.service}</small>
+            </td>
+            <td className="jobs-dates">
               {showDates && (
-                <small className="order-dates">
-                  <span>
-                    Przyjęcie{" "}
-                    <time dateTime={o.created}>{shortDate(o.created)}</time>
-                  </span>
-                  <PickupDate order={o} today={today} prefix="Odbiór " />
+                <small>
+                  Przyjęcie{" "}
+                  <time dateTime={o.created}>{shortDate(o.created)}</time>
                 </small>
               )}
+              <PickupDate
+                order={o}
+                today={today}
+                prefix={
+                  showDates ? (
+                    "Odbiór "
+                  ) : (
+                    <span className="jobs-mobile-label">Odbiór </span>
+                  )
+                }
+              />
             </td>
-            <td>
+            <td className="jobs-state">
               <Status value={o.status} />
             </td>
-            <td className="amount">{money(o.cents)}</td>
-            <td className="open-cell">
+            <td className="jobs-cost">{money(o.cents)}</td>
+            <td className="jobs-open">
               <Link
                 aria-label={"Otwórz " + ticket(o.id)}
                 href={"/zlecenia/" + o.id}
               >
-                <ArrowUpRight size={18} />
+                <ChevronRight size={17} />
               </Link>
             </td>
           </tr>

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useState, useEffect, useRef } from "react";
 import {
   LayoutDashboard,
   ClipboardList,
@@ -9,8 +9,9 @@ import {
   PanelLeft,
   ChevronRight,
   CalendarDays,
-  UserRound,
   BookOpen,
+  Search,
+  Warehouse,
 } from "lucide-react";
 import {
   Sheet,
@@ -25,21 +26,26 @@ const links = [
   ["/cennik", "Cennik usług", BookOpen],
   ["/ustawienia", "Ustawienia", Settings2],
 ];
-function Brand() {
+function Brand({ onClick }) {
   return (
-    <Link href="/" className="brand" aria-label="Pitlane — strona główna">
+    <Link
+      href="/"
+      onClick={onClick}
+      className="brand"
+      aria-label="Pitlane — strona główna"
+    >
       <span className="brandmark" aria-hidden="true">
         <i />
         <i />
         <i />
-      </span>{" "}
-      PITLANE
+      </span>
+      Pitlane
     </Link>
   );
 }
 function Nav({ path, close }) {
   return (
-    <nav aria-label="Menu główne">
+    <nav className="workspace-nav" aria-label="Menu główne">
       {links.map(([href, label, Icon]) => {
         const active = href === "/" ? path === "/" : path.startsWith(href);
         return (
@@ -50,7 +56,7 @@ function Nav({ path, close }) {
             className={active ? "active" : ""}
             aria-current={active ? "page" : undefined}
           >
-            <Icon size={18} />
+            <Icon size={19} />
             {label}
           </Link>
         );
@@ -58,11 +64,61 @@ function Nav({ path, close }) {
     </nav>
   );
 }
+function QuickSearch() {
+  const router = useRouter();
+  const input = useRef(null);
+  const [q, setQ] = useState("");
+  useEffect(() => {
+    function focusSearch(e) {
+      if (
+        e.key !== "/" ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        e.target.closest?.("input,textarea,select,[contenteditable=true]") ||
+        !input.current?.offsetWidth
+      )
+        return;
+      e.preventDefault();
+      input.current.focus();
+    }
+    window.addEventListener("keydown", focusSearch);
+    return () => window.removeEventListener("keydown", focusSearch);
+  }, []);
+  return (
+    <form
+      role="search"
+      className="quick-search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        router.push("/zlecenia?" + new URLSearchParams({ q: q.trim() }));
+      }}
+    >
+      <Search size={16} aria-hidden="true" />
+      <input
+        ref={input}
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        aria-label="Przeszukaj rejestr"
+        placeholder="Wyszukaj w zleceniach"
+        type="search"
+      />
+      <kbd aria-hidden="true">/</kbd>
+    </form>
+  );
+}
 export default function Shell({ children }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const settings = useResource("/api/settings");
-  const account = settings.data?.account;
+  const name = settings.data?.account?.name || "Pracownik";
+  const initials = name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((s) => Array.from(s)[0])
+    .join("")
+    .toLocaleUpperCase("pl");
   const label =
     links.find(([href]) => href !== "/" && path.startsWith(href))?.[1] ||
     "Dyspozytornia";
@@ -70,18 +126,34 @@ export default function Shell({ children }) {
   useEffect(() => {
     setDate(
       new Date().toLocaleDateString("pl-PL", {
-        day: "2-digit",
-        month: "long",
+        weekday: "short",
+        day: "numeric",
+        month: "short",
         year: "numeric",
       }),
     );
-  }, []);
+  }, [path]);
   const reload = settings.reload;
   useEffect(() => {
     const fn = () => reload();
     window.addEventListener("pitlane-settings", fn);
     return () => window.removeEventListener("pitlane-settings", fn);
   }, []);
+  const account = (
+    <Link
+      className="rail-account"
+      href="/ustawienia"
+      onClick={() => setOpen(false)}
+      aria-label="Ustawienia konta pracownika"
+    >
+      <span className="avatar">{initials}</span>
+      <span className="identity">
+        <strong>{name}</strong>
+        <small>Konto pracownika</small>
+      </span>
+      <ChevronRight size={15} />
+    </Link>
+  );
   return (
     <div className="shell">
       <a href="#main" className="skip">
@@ -90,13 +162,7 @@ export default function Shell({ children }) {
       <aside className="rail">
         <Brand />
         <Nav path={path} />
-        <div className="workshop">
-          <UserRound size={24} />
-          <div>
-            <strong>{account?.name || "Pracownik"}</strong>
-            <small>Konto pracownika</small>
-          </div>
-        </div>
+        {account}
       </aside>
       <div className="work">
         <header className="top">
@@ -107,22 +173,31 @@ export default function Shell({ children }) {
                   <PanelLeft size={20} />
                 </button>
               </SheetTrigger>
-              <SheetContent side="left" aria-describedby={undefined}>
+              <SheetContent
+                side="left"
+                className="work-drawer"
+                aria-describedby={undefined}
+              >
                 <SheetTitle className="visually-hidden">
                   Menu warsztatu
                 </SheetTitle>
-                <Brand />
+                <Brand onClick={() => setOpen(false)} />
                 <Nav path={path} close={() => setOpen(false)} />
+                {account}
               </SheetContent>
             </Sheet>
+            <Warehouse size={16} className="crumb-icon" />
             <span>Warsztat</span>
-            <ChevronRight size={14} />
+            <ChevronRight size={13} />
             <b>{label}</b>
           </div>
-          <span className="date">
-            <CalendarDays size={15} />
-            {date}
-          </span>
+          <div className="top-tools">
+            {path !== "/zlecenia" && <QuickSearch key={path} />}
+            <span className="date">
+              <CalendarDays size={16} />
+              {date}
+            </span>
+          </div>
         </header>
         <main id="main" className="content">
           {children}

@@ -1,7 +1,5 @@
 import "bootstrap/dist/css/bootstrap.min.css";
 import "@fontsource-variable/dm-sans";
-import "@fontsource/barlow-condensed/800.css";
-import "@fontsource/barlow-condensed/200.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "./globals.css";
 export const metadata = {
