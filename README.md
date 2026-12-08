@@ -97,9 +97,3 @@ Kwoty w cenniku to szacunki demonstracyjne Pitlane. Przyjęto orientacyjne stawk
 ![Szacunkowe ceny robocizny](docs/img/cennik.png)
 
 Dodatkowe widoki pokazują [pustą dyspozytornię](docs/img/brak-zlecen.png) i [ustawienia konta pracownika](docs/img/konto.png).
-
-## Oddanie projektu
-
-Repozytorium zawiera trzy kolejne wersje: `czesc-1` (API i baza), `czesc-2` (interfejs i zrzuty) i `czesc-3` (testy, bezpieczeństwo i materiały). Przebudowany panel pracownika z wyszukiwaniem w nagłówku i filtrem zaległych odbiorów ma tag `czesc-3-v6`. [Zgłoszenie tematu](docs/ZGLOSZENIE.md) zawiera opis do Moodle. [Scenariusz prezentacji](docs/PREZENTACJA.md) prowadzi przez pokaz aplikacji, kodu i testów.
-
-Po utworzeniu pustego repozytorium na swoim koncie GitHub lub GitLab wykonaj w tym katalogu `git remote add origin ADRES_REPOZYTORIUM` i `git push --atomic -u origin main --tags`. Udostępnij repozytorium prowadzącemu, wpisz jego adres w zgłoszeniu i przekaż na Moodle link do odpowiedniego tagu zgodnie z harmonogramem.
