@@ -10,5 +10,3 @@ Aplikacja wspiera osobę przyjmującą samochody w niezależnym warsztacie. Dysp
 | A — aplikacja | Next.js zapewnia strony i endpointy REST w jednym projekcie, więc zmiana statusu może od razu trafić z formularza do tej samej aplikacji serwerowej. |
 | B — interfejs | Bootstrap pozwala ułożyć pola parami na komputerze i w jednej kolumnie na telefonie przy użyciu tej samej struktury formularza. |
 | C — testy | Playwright prowadzi prawdziwą przeglądarkę przez przyjęcie, edycję i wydanie pojazdu oraz umożliwia bezpośrednią kontrolę odpowiedzi HTTP. |
-
-**Link do repozytorium:** [uzupełnij adresem udostępnionego repozytorium przed zgłoszeniem w Moodle].
