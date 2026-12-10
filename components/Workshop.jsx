@@ -6,7 +6,7 @@ import { PageTitle, Failure, Loading } from "./Common";
 import { ActionForm, Field, Price } from "./WorkshopForms";
 import { useResource } from "@/lib/client";
 import { dayKey, money, ticket } from "@/lib/model";
-import { useLogin } from "./Identity";
+import { useAdvisor } from "./Identity";
 function Resource({ resource, children }) {
   if (resource.error)
     return <Failure message={resource.error} retry={resource.reload} />;
@@ -105,7 +105,7 @@ function History({ record }) {
 }
 export function Directory() {
   const directory = useResource("/api/workshop/directory"),
-    advisor = useLogin() === "pracownik";
+    advisor = useAdvisor();
   const [q, setQ] = useState(""),
     [selected, setSelected] = useState(null),
     [tab, setTab] = useState("vehicles");
@@ -250,7 +250,7 @@ export function Calendar() {
   const [day, setDay] = useState(dayKey),
     calendar = useResource("/api/workshop/calendar?day=" + day),
     catalog = useResource("/api/workshop/directory");
-  const advisor = useLogin() === "pracownik",
+  const advisor = useAdvisor(),
     router = useRouter();
   return (
     <>
@@ -419,7 +419,7 @@ export function Quantity() {
 }
 export function Inventory() {
   const stock = useResource("/api/workshop/stock"),
-    advisor = useLogin() === "pracownik";
+    advisor = useAdvisor();
   return (
     <>
       <PageTitle title="Magazyn części" />

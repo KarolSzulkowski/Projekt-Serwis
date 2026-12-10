@@ -1,5 +1,5 @@
 "use client";
-import { useLogin } from "./Identity";
+import { useAdvisor } from "./Identity";
 import Link from "next/link";
 import "./orders.css";
 import {
@@ -37,7 +37,7 @@ export function PageTitle({ title, children }) {
   );
 }
 export function AddLink({ first = false }) {
-  if (useLogin() !== "pracownik") return null;
+  if (!useAdvisor()) return null;
   return (
     <Link className="action" href="/zlecenia/nowe">
       <Plus size={18} />

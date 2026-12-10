@@ -1,5 +1,6 @@
 import { db, createOrder } from "../lib/db.js";
 import { statuses, dayKey } from "../lib/model.js";
+import { seedWorkshop, seedDemoAdmin } from "./presentation.js";
 const samples = [
   [
     "Honda Civic",
@@ -257,7 +258,15 @@ try {
       count++;
     }
   }
+  const imported = seedWorkshop(sql, dateAt, [...samples, ...additional]);
+  if (process.argv.includes("--presentation")) seedDemoAdmin(sql);
   sql.exec("COMMIT");
+  console.log(
+    "Dodane części:",
+    imported.parts,
+    "· rezerwacje:",
+    imported.visits,
+  );
   console.log("Liczba dodanych przykładowych zleceń:", count);
 } catch (error) {
   sql.exec("ROLLBACK");

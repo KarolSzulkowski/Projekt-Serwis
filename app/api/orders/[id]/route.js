@@ -1,4 +1,5 @@
-import { employeeOnly, advisorOnly, currentLogin } from "@/lib/auth";
+import { mayAdvise } from "@/lib/roles";
+import { employeeOnly, advisorOnly, currentStaff } from "@/lib/auth";
 import { db, getOrder, updateOrder } from "@/lib/db";
 import { orderErrors, statuses } from "@/lib/model";
 import {
@@ -52,7 +53,7 @@ async function handlePATCH(req, ctx) {
   const id = await orderId(ctx);
   const data = await readBody(req);
   if (!data) return invalidBody();
-  if (data.status === "Wydane" && (await currentLogin()) !== "pracownik")
+  if (data.status === "Wydane" && !mayAdvise((await currentStaff())?.role))
     return json({ error: "Tylko doradca może zatwierdzić wydanie." }, 403);
   const step = statuses.indexOf(data.status);
   if (step < 1) return json({ error: "Wybierz kolejny status naprawy." }, 400);

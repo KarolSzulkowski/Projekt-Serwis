@@ -1,9 +1,10 @@
+import { mayAdvise } from "@/lib/roles";
 import { OrderForm } from "@/components/Order";
-import { currentLogin } from "@/lib/auth";
+import { currentStaff } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { redirect } from "next/navigation";
 export default async function Page({ searchParams }) {
-  if ((await currentLogin()) !== "pracownik") redirect("/zlecenia");
+  if (!mayAdvise((await currentStaff())?.role)) redirect("/zlecenia");
   const id = Number((await searchParams).pojazd);
   const vehicle = Number.isSafeInteger(id)
     ? db().prepare("SELECT plate,model FROM vehicles WHERE id=?").get(id)

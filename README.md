@@ -22,9 +22,15 @@ npm run dev
 ```
 Na Linux/macOS użyj `cp .env.example .env`. Otwórz http://127.0.0.1:3000. Import demo tworzy 27 fikcyjnych zleceń w pustej bazie. Do istniejącej bazy dopisuje jednorazowo 15 nowych zleceń. Ponowne uruchomienie pomija zaimportowaną partię. Zmienna `DATABASE_PATH` określa plik SQLite (domyślnie `./data/pitlane.sqlite`). Katalog tworzy się automatycznie. Lokalna aplikacja nasłuchuje na interfejsie pętli zwrotnej.
 
+### Prezentacja warsztatu
+
+Po instalacji zależności uruchom `npm run demo:pokaz`, a następnie `npm run dev`. W wersji demonstracyjnej główny login to **admin**, a hasło **admin123**. Administrator obsługuje terminarz, magazyn, zlecenia i konta mechaników. Konto z tym publicznym hasłem jest tworzone wyłącznie na wyraźne polecenie importu prezentacji.
+
+W magazynie znajdziesz filtry, materiały eksploatacyjne, części hamulcowe i dwie przykładowe dostawy. Terminarz obejmuje dzień importu i dwa kolejne dni. Przed kolejnym pokazem możesz ponownie wykonać import, aby dodać plan na nowe dni. Import zachowuje wcześniejsze wpisy, pomija zajęte terminy i nie powiela dostaw. Zwykłe `npm run demo` ładuje dane przykładowe bez tworzenia administratora.
+
 ### Pierwsze logowanie
 
-Przy pierwszym wejściu lokalny warsztat wyświetli formularz aktywacji. Wpisz hasło: `haslo12345` dla loginu `pracownik`. Login `pracownik` ma rolę doradcy. W ustawieniach konta doradca może utworzyć osobny login i hasło dla każdego mechanika. Nazwę wyświetlaną można zmienić w ustawieniach konta. Sesja trwa do ośmiu godzin. Przycisk „Wyloguj się” kończy ją natychmiast.
+W nowej bazie bez konta pokazowego pierwsze wejście otwiera formularz aktywacji. Wpisz hasło: `haslo12345` dla loginu `pracownik`. Login `pracownik` ma rolę doradcy. W ustawieniach konta doradca może utworzyć osobny login i hasło dla każdego mechanika. Nazwę wyświetlaną można zmienić w ustawieniach konta. Sesja trwa do ośmiu godzin. Przycisk „Wyloguj się” kończy ją natychmiast.
 
 ### Wersja produkcyjna
 
@@ -40,9 +46,9 @@ npm test
 
 Port 3383 musi być wolny. Testy tworzą własną bazę w ignorowanym katalogu `test-results/`. Każde uruchomienie jest niezależne od danych demonstracyjnych. GitHub Actions wykonuje instalację, kompilację i testy przy push oraz pull request.
 
-10 grudnia 2026 r. wszystkie **22 testy** przeszło lokalnie na wersji produkcyjnej. Obejmują wybór marki i zależnego modelu, edycję starszych nazw pojazdów, pełny cykl zlecenia, szybkie przejścia statusu, oznaczenie zaległego odbioru i anulowanie usunięcia, walidację po obu stronach, błędny JSON i brak zasobu, filtrowanie i paginację, skrót do zaległych odbiorów, wyszukiwanie z nagłówka, pusty pulpit, ponowienie po błędzie, aktywację i logowanie, blokadę stron i API, wylogowanie, cennik i edycję nazwy pracownika, preferencję powiadomień oraz ekran o szerokości 360 px. Osobny test zapisuje rekord w jednym procesie Node i odczytuje go w nowym procesie.
+10 grudnia 2026 r. wszystkie **23 testy** przeszło lokalnie na wersji produkcyjnej. Obejmują wybór marki i zależnego modelu, edycję starszych nazw pojazdów, pełny cykl zlecenia, szybkie przejścia statusu, oznaczenie zaległego odbioru i anulowanie usunięcia, walidację po obu stronach, błędny JSON i brak zasobu, filtrowanie i paginację, skrót do zaległych odbiorów, wyszukiwanie z nagłówka, pusty pulpit, ponowienie po błędzie, aktywację i logowanie, blokadę stron i API, wylogowanie, cennik i edycję nazwy pracownika, preferencję powiadomień oraz ekran o szerokości 360 px. Osobny test zapisuje rekord w jednym procesie Node i odczytuje go w nowym procesie.
 
-Nowe scenariusze obejmują rezerwacje i przyjęcie pojazdu, historię po zmianie klienta, decyzje i blokadę edycji po wydaniu, uprawnienia mechanika oraz równoczesne rozchody ostatniej sztuki. Test kopii odtwarza bazę do nowego pliku i porównuje liczbę napraw, stan magazynu i części przypisane do karty.
+Test importu pokazu sprawdza konto administratora i zachowanie danych po ponownym uruchomieniu. Pozostałe scenariusze obejmują rezerwacje i przyjęcie pojazdu, historię po zmianie klienta, decyzje i blokadę edycji po wydaniu, uprawnienia mechanika oraz równoczesne rozchody ostatniej sztuki. Test kopii odtwarza bazę do nowego pliku i porównuje liczbę napraw, stan magazynu i części przypisane do karty.
 
 Po zbudowaniu aplikacji polecenie `node scripts/history-benchmark.mjs` uruchamia odrębny pomiar na tymczasowej bazie 10 000 napraw i 250 pojazdów. Pięć niezależnych sesji Chromium zalogowanych do konta doradcy otwiera po 20 historii pojazdu. Czas biegnie od kliknięcia wyniku do pojawienia się naprawy. W lokalnym przebiegu 9 grudnia 2026 r. 100 ze 100 wyników pojawiło się w 2 s, a 95. percentyl wyniósł 195 ms.
 

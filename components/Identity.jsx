@@ -1,4 +1,6 @@
 "use client";
+import { mayAdvise } from "@/lib/roles";
 import { createContext, useContext } from "react";
 export const Identity = createContext(null);
-export const useLogin = () => useContext(Identity);
+export const useStaff = () => useContext(Identity);
+export const useAdvisor = () => mayAdvise(useStaff()?.role);

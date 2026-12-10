@@ -6,7 +6,7 @@ import { send } from "@/lib/client";
 import { FormField } from "./Common";
 import { Button } from "@/components/ui/button";
 
-export default function LoginForm({ setup }) {
+export default function LoginForm({ setup, demo }) {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const [visible, setVisible] = useState(false);
@@ -61,7 +61,7 @@ export default function LoginForm({ setup }) {
                 id="login"
                 label="Login"
                 name="login"
-                defaultValue="pracownik"
+                defaultValue={demo ? "admin" : "pracownik"}
                 readOnly={setup}
                 required
                 autoComplete="username"

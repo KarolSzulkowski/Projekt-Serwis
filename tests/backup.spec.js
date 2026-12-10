@@ -16,8 +16,8 @@ test("Odtworzona kopia zachowuje saldo magazynu i liczbę zleceń", async ({}, i
     `
  import {createOrder} from './lib/db.js';import {changeWorkshop} from './lib/workshop.js';
  const order=createOrder({plate:'WP 123',vehicle:'Ford Fiesta',customer:'Adam Kot',notes:'',cents:10000,service:'Serwis olejowy',due:'2027-01-20',status:'Przyjęte'});
- changeWorkshop('part',{sku:'FIL',name:'Filtr',cents:1000},'pracownik');
- for(const [kind,qty] of [['dostawa',5],['wydanie',2],['zwrot',1]])changeWorkshop('movement',{kind,qty,partId:1,orderId:order.id},'pracownik');
+ changeWorkshop('part',{sku:'FIL',name:'Filtr',cents:1000},'advisor');
+ for(const [kind,qty] of [['dostawa',5],['wydanie',2],['zwrot',1]])changeWorkshop('movement',{kind,qty,partId:1,orderId:order.id},'advisor');
  `,
   ]);
   run(source, ["scripts/backup.js", copy]);

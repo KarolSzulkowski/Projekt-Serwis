@@ -1,6 +1,6 @@
 "use client";
 import { useResource } from "@/lib/client";
-import { useLogin } from "./Identity";
+import { useAdvisor } from "./Identity";
 import { ActionForm, Field, Price } from "./WorkshopForms";
 import { PartSelect, Quantity } from "./Workshop";
 import { dayKey, money } from "@/lib/model";
@@ -8,7 +8,7 @@ import { Failure, Loading } from "./Common";
 export default function ServiceSheet({ order, reload }) {
   const sheet = useResource("/api/workshop/sheet?id=" + order.id),
     stock = useResource("/api/workshop/stock");
-  const advisor = useLogin() === "pracownik",
+  const advisor = useAdvisor(),
     open = order.status !== "Wydane",
     values = { orderId: order.id };
   if (sheet.error)

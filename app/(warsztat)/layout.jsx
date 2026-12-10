@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
-import { currentLogin } from "@/lib/auth";
+import { currentStaff } from "@/lib/auth";
 import Shell from "@/components/Shell";
 export default async function WorkshopLayout({ children }) {
-  const login = await currentLogin();
-  if (!login) redirect("/logowanie");
-  return <Shell login={login}>{children}</Shell>;
+  const staff = await currentStaff();
+  if (!staff) redirect("/logowanie");
+  return <Shell staff={{ ...staff }}>{children}</Shell>;
 }

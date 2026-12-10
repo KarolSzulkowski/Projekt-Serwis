@@ -1,4 +1,5 @@
-import { employeeOnly, currentLogin, addMechanic } from "@/lib/auth";
+import { mayAdvise } from "@/lib/roles";
+import { employeeOnly, currentStaff, addMechanic } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { dayKey } from "@/lib/model";
 import { json, readBody, invalidBody, missing } from "@/lib/http";
@@ -30,9 +31,13 @@ async function get(req, ctx) {
       case "sheet":
         return json(orderSheet(Number(q.get("id"))));
       case "team":
-        return (await currentLogin()) === "pracownik"
+        return mayAdvise((await currentStaff())?.role)
           ? json(
-              db().prepare("SELECT login FROM mechanics ORDER BY login").all(),
+              db()
+                .prepare(
+                  "SELECT login FROM mechanics WHERE role='mechanic' ORDER BY login",
+                )
+                .all(),
             )
           : json({ error: "Wymagane uprawnienia doradcy." }, 403);
       default:
@@ -47,15 +52,15 @@ async function post(req, ctx) {
   const { section } = await ctx.params,
     d = await readBody(req);
   if (!d) return invalidBody();
-  const login = await currentLogin();
-  if (!login) return json({ error: "Zaloguj się do warsztatu." }, 401);
+  const staff = await currentStaff();
+  if (!staff) return json({ error: "Zaloguj się do warsztatu." }, 401);
   if (section === "team") {
-    if (login !== "pracownik")
+    if (!mayAdvise(staff.role))
       return json({ error: "Wymagane uprawnienia doradcy." }, 403);
     if (
       typeof d.login !== "string" ||
       !/^[a-z0-9._-]{3,40}$/.test(d.login) ||
-      d.login === "pracownik" ||
+      ["pracownik", "admin"].includes(d.login) ||
       typeof d.password !== "string" ||
       d.password.length < 10 ||
       d.password.length > 128
@@ -72,7 +77,7 @@ async function post(req, ctx) {
       : json({ error: "Ten login jest już zajęty." }, 409);
   }
   try {
-    return json(changeWorkshop(section, d, login));
+    return json(changeWorkshop(section, d, staff.role));
   } catch (e) {
     if (e instanceof WorkshopError) return json({ error: e.message }, e.status);
     throw e;

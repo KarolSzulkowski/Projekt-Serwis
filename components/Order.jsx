@@ -1,6 +1,6 @@
 "use client";
 import ServiceSheet from "./ServiceSheet";
-import { useLogin } from "./Identity";
+import { useAdvisor } from "./Identity";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -329,7 +329,7 @@ export function OrderView({ id, edit, saved }) {
   const [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
   const router = useRouter();
-  const advisor = useLogin() === "pracownik";
+  const advisor = useAdvisor();
   if (error)
     return (
       <>

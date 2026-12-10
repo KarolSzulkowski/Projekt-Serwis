@@ -1,5 +1,5 @@
 "use client";
-import { useLogin } from "./Identity";
+import { useStaff } from "./Identity";
 import { ActionForm, Field } from "./WorkshopForms";
 import { useState } from "react";
 import "./account.css";
@@ -52,7 +52,7 @@ function Team() {
   );
 }
 function SettingsForm({ initial }) {
-  const identity = useLogin();
+  const { login, role } = useStaff();
   const [selected, setSelected] = useState("account"),
     [saved, setSaved] = useState(initial),
     [draft, setDraft] = useState(initial);
@@ -104,11 +104,11 @@ function SettingsForm({ initial }) {
       setMessage(error.message);
     }
   }
-  if (identity !== "pracownik")
+  if (role === "mechanic")
     return (
       <section className="settings-panel">
         <h2>Konto mechanika</h2>
-        <p>{identity}</p>
+        <p>{login}</p>
         <Button disabled={busy} onClick={logout}>
           Wyloguj się
         </Button>
@@ -150,7 +150,11 @@ function SettingsForm({ initial }) {
             ) : (
               <FormField
                 id="name"
-                label="Nazwa użytkownika"
+                label={
+                  role === "admin"
+                    ? "Nazwa doradcy serwisowego"
+                    : "Nazwa użytkownika"
+                }
                 error={errors.name}
                 value={value.name}
                 maxLength={80}
@@ -165,7 +169,7 @@ function SettingsForm({ initial }) {
         {key === "account" && (
           <div className="account-session">
             <p>
-              Login <strong>pracownik</strong>
+              Login <strong>{login}</strong>
             </p>
             <Button disabled={busy} onClick={logout}>
               <LogOut size={16} /> Wyloguj się

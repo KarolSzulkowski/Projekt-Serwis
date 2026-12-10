@@ -112,7 +112,8 @@ function QuickSearch() {
     </form>
   );
 }
-export default function Shell({ children, login }) {
+export default function Shell({ children, staff }) {
+  const { login, role } = staff;
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const settings = useResource("/api/settings");
@@ -156,7 +157,11 @@ export default function Shell({ children, login }) {
       <span className="identity">
         <strong>{name}</strong>
         <small>
-          {login === "pracownik" ? "Doradca serwisowy" : "Mechanik"}
+          {role === "admin"
+            ? "Administrator"
+            : role === "advisor"
+              ? "Doradca serwisowy"
+              : "Mechanik"}
         </small>
       </span>
       <ChevronRight size={15} />
@@ -208,7 +213,7 @@ export default function Shell({ children, login }) {
           </div>
         </header>
         <main id="main" className="content">
-          <Identity.Provider value={login}>{children}</Identity.Provider>
+          <Identity.Provider value={staff}>{children}</Identity.Provider>
         </main>
       </div>
     </div>
