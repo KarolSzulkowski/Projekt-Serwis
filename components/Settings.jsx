@@ -1,4 +1,6 @@
 "use client";
+import { useLogin } from "./Identity";
+import { ActionForm, Field } from "./WorkshopForms";
 import { useState } from "react";
 import "./account.css";
 import { UserRound, Bell, LogOut } from "lucide-react";
@@ -11,7 +13,46 @@ const sections = [
   ["account", "Konto", UserRound],
   ["notifications", "Powiadomienia", Bell],
 ];
+function Team() {
+  const team = useResource("/api/workshop/team");
+  return (
+    <details className="order-extension">
+      <summary>Konta mechaników</summary>
+      <p>
+        Mechanik może zapisywać przebieg naprawy i księgować części. Wydanie
+        pojazdu zatwierdza doradca.
+      </p>
+      {team.error ? (
+        <Failure message={team.error} retry={team.reload} />
+      ) : (
+        <ul>
+          {team.data?.map((m) => (
+            <li key={m.login}>{m.login}</li>
+          ))}
+        </ul>
+      )}
+      <ActionForm action="team" submit="Dodaj mechanika" after={team.reload}>
+        <Field
+          name="login"
+          label="Login mechanika"
+          minLength={3}
+          maxLength={40}
+          autoComplete="off"
+        />
+        <Field
+          name="password"
+          label="Hasło mechanika"
+          type="password"
+          minLength={10}
+          maxLength={128}
+          autoComplete="new-password"
+        />
+      </ActionForm>
+    </details>
+  );
+}
 function SettingsForm({ initial }) {
+  const identity = useLogin();
   const [selected, setSelected] = useState("account"),
     [saved, setSaved] = useState(initial),
     [draft, setDraft] = useState(initial);
@@ -63,6 +104,17 @@ function SettingsForm({ initial }) {
       setMessage(error.message);
     }
   }
+  if (identity !== "pracownik")
+    return (
+      <section className="settings-panel">
+        <h2>Konto mechanika</h2>
+        <p>{identity}</p>
+        <Button disabled={busy} onClick={logout}>
+          Wyloguj się
+        </Button>
+        {message && <p role="status">{message}</p>}
+      </section>
+    );
   return (
     <div className="settings-layout">
       <nav aria-label="Sekcje ustawień">
@@ -120,6 +172,7 @@ function SettingsForm({ initial }) {
             </Button>
           </div>
         )}
+        {key === "account" && <Team />}
         {message && (
           <p role="status" className="message">
             {message}

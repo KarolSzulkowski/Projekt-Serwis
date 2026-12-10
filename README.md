@@ -24,7 +24,7 @@ Na Linux/macOS użyj `cp .env.example .env`. Otwórz http://127.0.0.1:3000. Impo
 
 ### Pierwsze logowanie
 
-Przy pierwszym wejściu lokalny warsztat wyświetli formularz aktywacji. Wpisz hasło: `haslo12345` dla loginu `pracownik`. Konto jest wspólne dla jednego stanowiska. Nazwę wyświetlaną można zmienić w ustawieniach konta. Sesja trwa do ośmiu godzin. Przycisk „Wyloguj się” kończy ją natychmiast.
+Przy pierwszym wejściu lokalny warsztat wyświetli formularz aktywacji. Wpisz hasło: `haslo12345` dla loginu `pracownik`. Login `pracownik` ma rolę doradcy. W ustawieniach konta doradca może utworzyć osobny login i hasło dla każdego mechanika. Nazwę wyświetlaną można zmienić w ustawieniach konta. Sesja trwa do ośmiu godzin. Przycisk „Wyloguj się” kończy ją natychmiast.
 
 ### Wersja produkcyjna
 
@@ -40,9 +40,23 @@ npm test
 
 Port 3383 musi być wolny. Testy tworzą własną bazę w ignorowanym katalogu `test-results/`. Każde uruchomienie jest niezależne od danych demonstracyjnych. GitHub Actions wykonuje instalację, kompilację i testy przy push oraz pull request.
 
-8 grudnia 2026 r. wszystkie **18 testów** przeszło lokalnie na wersji produkcyjnej. Obejmują wybór marki i zależnego modelu, edycję starszych nazw pojazdów, pełny cykl zlecenia, szybkie przejścia statusu, oznaczenie zaległego odbioru i anulowanie usunięcia, walidację po obu stronach, błędny JSON i brak zasobu, filtrowanie i paginację, skrót do zaległych odbiorów, wyszukiwanie z nagłówka, pusty pulpit, ponowienie po błędzie, aktywację i logowanie, blokadę stron i API, wylogowanie, cennik i edycję nazwy pracownika, preferencję powiadomień oraz ekran o szerokości 360 px. Osobny test zapisuje rekord w jednym procesie Node i odczytuje go w nowym procesie.
+10 grudnia 2026 r. wszystkie **22 testy** przeszło lokalnie na wersji produkcyjnej. Obejmują wybór marki i zależnego modelu, edycję starszych nazw pojazdów, pełny cykl zlecenia, szybkie przejścia statusu, oznaczenie zaległego odbioru i anulowanie usunięcia, walidację po obu stronach, błędny JSON i brak zasobu, filtrowanie i paginację, skrót do zaległych odbiorów, wyszukiwanie z nagłówka, pusty pulpit, ponowienie po błędzie, aktywację i logowanie, blokadę stron i API, wylogowanie, cennik i edycję nazwy pracownika, preferencję powiadomień oraz ekran o szerokości 360 px. Osobny test zapisuje rekord w jednym procesie Node i odczytuje go w nowym procesie.
+
+Nowe scenariusze obejmują rezerwacje i przyjęcie pojazdu, historię po zmianie klienta, decyzje i blokadę edycji po wydaniu, uprawnienia mechanika oraz równoczesne rozchody ostatniej sztuki. Test kopii odtwarza bazę do nowego pliku i porównuje liczbę napraw, stan magazynu i części przypisane do karty.
+
+Po zbudowaniu aplikacji polecenie `node scripts/history-benchmark.mjs` uruchamia odrębny pomiar na tymczasowej bazie 10 000 napraw i 250 pojazdów. Pięć niezależnych sesji Chromium zalogowanych do konta doradcy otwiera po 20 historii pojazdu. Czas biegnie od kliknięcia wyniku do pojawienia się naprawy. W lokalnym przebiegu 9 grudnia 2026 r. 100 ze 100 wyników pojawiło się w 2 s, a 95. percentyl wyniósł 195 ms.
+
+## Obieg naprawy
+
+1. Doradca rejestruje klienta i auto w kartotekach lub wpisuje je przy przyjęciu. Numer rejestracyjny, zapisany bez spacji i bez rozróżnienia wielkości liter, identyfikuje auto; zleceniodawca pozostaje zapisany przy poszczególnej naprawie. Przy migracji starszych danych klienci o tej samej nazwie trafiają do wspólnej kartoteki.
+2. W terminarzu doradca wybiera stanowisko i godziny. Wizytę można przełożyć, odwołać albo przekształcić w zlecenie, dopisując przebieg i termin odbioru.
+3. Na karcie doradca zapisuje kolejne wersje zakresu, kwotę, datę i decyzję klienta. Mechanik wpisuje diagnozę, wykonane czynności i ewentualne oczekiwanie na część.
+4. Magazyn przyjmuje dostawy. W imporcie każda linia ma format `NUMER-KATALOGOWY;ILOŚĆ`, bez nagłówka. Części muszą wcześniej istnieć w katalogu. Duplikat dokumentu lub błąd w dowolnym wierszu wycofuje cały import. Wydanie i zwrot zapisuje się na karcie naprawy. Części powierzone przez klienta i rzeczy w aucie mają osobne pola przy przyjęciu.
+5. Doradca porównuje decyzje z wykonanymi pracami i wartością materiałów po zwrotach. Zatwierdzenie wydania zamyka kartę. Wydruk pozostaje dostępny także po zamknięciu.
 
 ## Bezpieczeństwo i trwałość
+
+Polecenie `npm run backup` wykonuje spójną kopię bazy i sprawdza jej integralność. Domyślne miejsce to katalog `backups` obok pliku bazy. Polecenie `npm run backup -- ŚCIEŻKA_DO_NOWEGO_PLIKU` pozwala wskazać inny dysk. Mechanizm działa na żądanie. Aby odtworzyć dane, skopiuj wybraną kopię do nowego pliku, ustaw `DATABASE_PATH` na jego ścieżkę i uruchom ponownie aplikację. Kopia zawiera też dane klientów i kont, dlatego przechowuj ją prywatnie.
 
 6 grudnia 2026 r. `npm audit --include=dev` zgłosił **0 znanych podatności** w sprawdzonym zestawie zależności z pliku blokady. Wynik dotyczy stanu bazy zgłoszeń w dniu audytu.
 
@@ -84,9 +98,14 @@ Przykładowa odpowiedź 201 przy utworzeniu 6 grudnia:
 | /zlecenia/[id]/edycja | Zmień zakres usługi, koszt, termin lub status. |
 | /logowanie | Aktywuj konto przy pierwszym uruchomieniu lub zaloguj się. |
 | /ustawienia | Zapisz nazwę użytkownika, włącz powiadomienia o odbiorze lub wyloguj się. |
+| /terminarz | Zaplanuj pracę stanowisk, przełóż lub odwołaj wizytę i przyjmij pojazd. |
+| /kartoteki | Wyszukaj klienta lub pojazd i sprawdź historię napraw z przebiegiem. |
+| /magazyn | Dodaj część, zaksięguj dostawę i sprawdź ostatnie ruchy. |
 | /cennik | Porównaj przykładowe widełki robocizny dla wybranych usług w PLN. |
 
 Kwoty w cenniku to szacunki demonstracyjne Pitlane. Przyjęto orientacyjne stawki robocizny spotykane w warszawskich warsztatach. [Avenor Cars](https://avenorcars.pl/cennik/) · [Serwis HESS](https://www.hess.com.pl/cennik/)
+
+Przy projektowaniu terminarza, historii i obsługi dostaw wykorzystano publiczny opis [Integra Car 7](https://www.integra.com.pl/programy-dla-serwisow-i-warsztatow/samochodowych-integra-car-7/). Ewidencja rzeczy w aucie i części klienta ma odpowiednik w [F24 Workshop dla Firma2000](https://asco.com.pl/f24workshop/).
 
 ## Zrzuty ekranu
 
@@ -95,5 +114,7 @@ Kwoty w cenniku to szacunki demonstracyjne Pitlane. Przyjęto orientacyjne stawk
 ![Mobilny rejestr zleceń](docs/img/telefon.png)
 
 ![Szacunkowe ceny robocizny](docs/img/cennik.png)
+
+[Plan stanowisk](docs/img/terminarz.png) i [magazyn części](docs/img/magazyn.png) przedstawiają przykładową wizytę oraz przyjęcie dostawy.
 
 Dodatkowe widoki pokazują [pustą dyspozytornię](docs/img/brak-zlecen.png) i [ustawienia konta pracownika](docs/img/konto.png).

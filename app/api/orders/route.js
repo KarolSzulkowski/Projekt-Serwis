@@ -1,4 +1,4 @@
-import { employeeOnly } from "@/lib/auth";
+import { employeeOnly, advisorOnly } from "@/lib/auth";
 import { createOrder, listOrders, orderSorts } from "@/lib/db";
 import { orderErrors, statuses } from "@/lib/model";
 import { readBody, json, invalidBody, invalidFields } from "@/lib/http";
@@ -49,4 +49,4 @@ async function handlePOST(request) {
 
 export const GET = employeeOnly(handleGET);
 
-export const POST = employeeOnly(handlePOST);
+export const POST = advisorOnly(handlePOST);

@@ -1,4 +1,6 @@
 "use client";
+import ServiceSheet from "./ServiceSheet";
+import { useLogin } from "./Identity";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -43,12 +45,15 @@ function Back({ href = "/zlecenia", children = "Rejestr zleceń" }) {
     </Link>
   );
 }
-export function OrderForm({ order }) {
+export function OrderForm({ order, vehicle }) {
   const router = useRouter();
-  const [car, setCar] = useState(() => initialVehicle(order?.vehicle));
+  const contacts = useResource("/api/workshop/directory");
+  const [car, setCar] = useState(() =>
+    initialVehicle(order?.vehicle || vehicle?.model),
+  );
   const [values, setValues] = useState(
     order || {
-      plate: "",
+      plate: vehicle?.plate || "",
       customer: "",
       service: "",
       notes: "",
@@ -79,7 +84,15 @@ export function OrderForm({ order }) {
       : car.model
         ? car.make + " " + car.model
         : "";
-    const data = { ...values, cents, vehicle };
+    const data = {
+      ...values,
+      cents,
+      vehicle,
+      mileage:
+        values.mileage == null || values.mileage === ""
+          ? null
+          : Number(values.mileage),
+    };
     let invalid = orderErrors(data);
     if (!manual && invalid.vehicle) {
       delete invalid.vehicle;
@@ -184,6 +197,23 @@ export function OrderForm({ order }) {
                 </FormField>
               )}
             </div>
+            <div className="col-md-6">
+              <FormField
+                id="mileage"
+                label="Przebieg (km)"
+                type="number"
+                min="0"
+                max="9999999"
+                {...input("mileage")}
+                value={values.mileage ?? ""}
+                error={errors.mileage}
+              />
+            </div>
+            <datalist id="order-customers">
+              {contacts.data?.customers.map((c) => (
+                <option key={c.id} value={c.name} />
+              ))}
+            </datalist>
             {textFields.map(([key, label]) => (
               <div className="col-md-6" key={key}>
                 <FormField
@@ -191,10 +221,31 @@ export function OrderForm({ order }) {
                   label={label}
                   error={errors[key]}
                   type="text"
+                  list={key === "customer" ? "order-customers" : undefined}
                   {...input(key)}
                 />
               </div>
             ))}
+          </div>
+          <div className="row g-4 mt-1">
+            <div className="col-md-6">
+              <FormField
+                id="supplied"
+                label="Części dostarczone przez klienta"
+                maxLength={500}
+                {...input("supplied")}
+                value={values.supplied ?? ""}
+              />
+            </div>
+            <div className="col-md-6">
+              <FormField
+                id="belongings"
+                label="Rzeczy pozostawione w pojeździe"
+                maxLength={500}
+                {...input("belongings")}
+                value={values.belongings ?? ""}
+              />
+            </div>
           </div>
         </fieldset>
         <fieldset disabled={busy}>
@@ -230,7 +281,7 @@ export function OrderForm({ order }) {
               >
                 {(attr) => (
                   <select {...attr}>
-                    {statuses.map((s) => (
+                    {(order ? statuses.slice(0, -1) : statuses).map((s) => (
                       <option key={s}>{s}</option>
                     ))}
                   </select>
@@ -278,6 +329,7 @@ export function OrderView({ id, edit, saved }) {
   const [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
   const router = useRouter();
+  const advisor = useLogin() === "pracownik";
   if (error)
     return (
       <>
@@ -286,7 +338,8 @@ export function OrderView({ id, edit, saved }) {
       </>
     );
   if (!order) return <Loading />;
-  if (edit) return <OrderForm order={order} />;
+  const editable = advisor && order.status !== "Wydane";
+  if (edit && editable) return <OrderForm order={order} />;
   const nextStatus = statuses[statuses.indexOf(order.status) + 1];
   async function advance() {
     setBusy(true);
@@ -315,10 +368,12 @@ export function OrderView({ id, edit, saved }) {
     <>
       <Back />
       <PageTitle title={ticket(order.id)}>
-        <Link className="action" href={"/zlecenia/" + id + "/edycja"}>
-          <Pencil size={16} />
-          Edytuj zlecenie
-        </Link>
+        {editable && (
+          <Link className="action" href={"/zlecenia/" + id + "/edycja"}>
+            <Pencil size={16} />
+            Edytuj zlecenie
+          </Link>
+        )}
       </PageTitle>
       {saved && (
         <p role="status" className="message">
@@ -386,7 +441,7 @@ export function OrderView({ id, edit, saved }) {
             </div>
           </dl>
         </div>
-        {nextStatus && (
+        {nextStatus && nextStatus !== "Wydane" && (
           <footer className="job-sheet-actions">
             <Button
               type="button"
@@ -400,19 +455,32 @@ export function OrderView({ id, edit, saved }) {
           </footer>
         )}
       </article>
+      <ServiceSheet order={order} reload={reload} />
+      {nextStatus === "Wydane" && advisor && (
+        <Confirm
+          trigger="Zmień na: Wydane"
+          title="Zatwierdzić zestawienie i wydać pojazd?"
+          detail="Sprawdź zakres zaakceptowanych prac, ich realizację i części po zwrotach. Po wydaniu karta będzie tylko do odczytu."
+          action="Zatwierdź wydanie"
+          onConfirm={advance}
+          disabled={busy}
+        />
+      )}
       {message && <p role="alert">{message}</p>}
-      <Confirm
-        trigger="Usuń zlecenie"
-        title={"Usunąć " + ticket(order.id) + "?"}
-        detail={
-          "Zlecenie dla " +
-          order.vehicle +
-          " zostanie trwale usunięte z rejestru."
-        }
-        action="Potwierdź usunięcie"
-        onConfirm={remove}
-        disabled={busy}
-      />
+      {editable && (
+        <Confirm
+          trigger="Usuń zlecenie"
+          title={"Usunąć " + ticket(order.id) + "?"}
+          detail={
+            "Zlecenie dla " +
+            order.vehicle +
+            " zostanie trwale usunięte z rejestru."
+          }
+          action="Potwierdź usunięcie"
+          onConfirm={remove}
+          disabled={busy}
+        />
+      )}
     </>
   );
 }

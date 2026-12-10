@@ -1,4 +1,6 @@
 "use client";
+import { Identity } from "./Identity";
+import { ContactRound, Boxes } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
@@ -23,6 +25,9 @@ import { useResource } from "@/lib/client";
 const links = [
   ["/", "Dyspozytornia", LayoutDashboard],
   ["/zlecenia", "Zlecenia", ClipboardList],
+  ["/terminarz", "Terminarz", CalendarDays],
+  ["/kartoteki", "Kartoteki", ContactRound],
+  ["/magazyn", "Magazyn", Boxes],
   ["/cennik", "Cennik usług", BookOpen],
   ["/ustawienia", "Ustawienia", Settings2],
 ];
@@ -107,11 +112,12 @@ function QuickSearch() {
     </form>
   );
 }
-export default function Shell({ children }) {
+export default function Shell({ children, login }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const settings = useResource("/api/settings");
-  const name = settings.data?.account?.name || "Pracownik";
+  const name =
+    login === "pracownik" ? settings.data?.account?.name || "Pracownik" : login;
   const initials = name
     .trim()
     .split(/\s+/)
@@ -149,7 +155,9 @@ export default function Shell({ children }) {
       <span className="avatar">{initials}</span>
       <span className="identity">
         <strong>{name}</strong>
-        <small>Konto pracownika</small>
+        <small>
+          {login === "pracownik" ? "Doradca serwisowy" : "Mechanik"}
+        </small>
       </span>
       <ChevronRight size={15} />
     </Link>
@@ -200,7 +208,7 @@ export default function Shell({ children }) {
           </div>
         </header>
         <main id="main" className="content">
-          {children}
+          <Identity.Provider value={login}>{children}</Identity.Provider>
         </main>
       </div>
     </div>

@@ -39,8 +39,9 @@ export async function POST(request) {
         status,
       );
   }
-  await startSession(new URL(request.url).protocol === "https:");
-  return json({ login: "pracownik" });
+  const identity = data.setup === true ? "pracownik" : login;
+  await startSession(new URL(request.url).protocol === "https:", identity);
+  return json({ login: identity });
 }
 export async function DELETE() {
   await endSession();

@@ -1,0 +1,147 @@
+.workshop-stack {
+  display: grid;
+  gap: 16px;
+  max-width: 1180px;
+  min-width: 0;
+}
+.workshop-panel,
+.workshop-stack > details,
+.order-extension {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 20px;
+  min-width: 0;
+}
+.workshop-stack h2,
+.order-extension h2 {
+  font-size: 20px;
+  font-weight: 720;
+  margin-bottom: 12px;
+}
+.workshop-stack summary,
+.order-extension summary {
+  font-weight: 680;
+  cursor: pointer;
+}
+.workshop-stack details[open] > summary,
+.order-extension details[open] > summary {
+  margin-bottom: 16px;
+}
+.workshop-form {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  min-width: 0;
+}
+.workshop-form h3,
+.workshop-panel h3 {
+  font-size: 16px;
+  font-weight: 680;
+  margin: 0;
+}
+.workshop-form fieldset {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(204px, 100%), 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.workshop-form p[role="status"] {
+  color: var(--pit-ink);
+  font-weight: 600;
+}
+.workshop-list {
+  padding: 0;
+  list-style: none;
+  margin: 0;
+}
+.workshop-list > li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  overflow-wrap: anywhere;
+}
+.workshop-list small,
+.workshop-panel small {
+  display: block;
+  color: var(--muted);
+}
+.workshop-list a,
+.workshop-link {
+  color: var(--pit-signal);
+  font-weight: 650;
+}
+.workshop-list details {
+  width: 100%;
+}
+.workshop-toolbar {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.workshop-toolbar label {
+  font-weight: 650;
+}
+.workshop-toolbar input {
+  margin-top: 4px;
+}
+.workshop-stack details + details,
+.order-extension {
+  margin-top: 12px;
+}
+.workshop-stack output {
+  display: block;
+  color: var(--muted);
+}
+.workshop-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.workshop-check input {
+  width: 18px;
+  min-height: 18px;
+}
+.workshop-form [data-invalid-qty="true"] input[name="qty"] {
+  border-color: var(--pit-overdue);
+  outline: 2px solid var(--pit-overdue);
+}
+.workshop-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media print {
+  .rail,
+  .top,
+  .skip,
+  .page-title a,
+  .back,
+  .job-sheet-actions,
+  .order-extension form,
+  .order-extension details,
+  .print-hide,
+  .job-sheet ~ button {
+    display: none !important;
+  }
+  .shell,
+  .work {
+    display: block;
+  }
+  .content {
+    padding: 0;
+  }
+  .order-extension,
+  .job-sheet {
+    break-inside: avoid;
+  }
+  body {
+    background: white;
+  }
+}

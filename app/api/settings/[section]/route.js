@@ -1,4 +1,4 @@
-import { employeeOnly } from "@/lib/auth";
+import { advisorOnly } from "@/lib/auth";
 import { saveSettings } from "@/lib/db";
 import { defaultSettings, settingsErrors } from "@/lib/model";
 import {
@@ -19,4 +19,4 @@ async function handlePUT(req, ctx) {
     : json(saveSettings(section, data));
 }
 
-export const PUT = employeeOnly(handlePUT);
+export const PUT = advisorOnly(handlePUT);

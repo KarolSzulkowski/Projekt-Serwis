@@ -1,4 +1,4 @@
-import { employeeOnly } from "@/lib/auth";
+import { employeeOnly, advisorOnly, currentLogin } from "@/lib/auth";
 import { db, getOrder, updateOrder } from "@/lib/db";
 import { orderErrors, statuses } from "@/lib/model";
 import {
@@ -18,22 +18,42 @@ async function handlePUT(req, ctx) {
   const id = await orderId(ctx);
   const data = await readBody(req);
   if (!data) return invalidBody();
-  if (!getOrder(id)) return missing();
+  const before = getOrder(id);
+  if (!before) return missing();
+  if (before.status === "Wydane")
+    return json({ error: "Zamknięte zlecenie jest tylko do odczytu." }, 409);
+  if (data.status === "Wydane")
+    return json({ error: "Zatwierdź wydanie na karcie zlecenia." }, 409);
+  for (const key of ["mileage", "supplied", "belongings"])
+    if (data[key] === undefined) data[key] = before[key];
   const errors = orderErrors(data);
   if (Object.keys(errors).length) return invalidFields(errors);
   const updated = updateOrder(id, data);
   return updated ? json(updated) : missing();
 }
 async function handleDELETE(_, ctx) {
+  const id = await orderId(ctx);
   const result = db()
-    .prepare("DELETE FROM orders WHERE id=?")
-    .run(await orderId(ctx));
+    .prepare(
+      `DELETE FROM orders WHERE id=? AND status<>'Wydane' AND NOT EXISTS(SELECT 1 FROM visits WHERE orderId=orders.id) AND NOT EXISTS(SELECT 1 FROM movements WHERE orderId=orders.id) AND NOT EXISTS(SELECT 1 FROM decisions WHERE orderId=orders.id)`,
+    )
+    .run(id);
+  if (!result.changes && getOrder(id))
+    return json(
+      {
+        error:
+          "Zlecenie zamknięte lub powiązane z wizytą, decyzją albo ruchem magazynowym musi pozostać w historii.",
+      },
+      409,
+    );
   return result.changes ? new Response(null, { status: 204 }) : missing();
 }
 async function handlePATCH(req, ctx) {
   const id = await orderId(ctx);
   const data = await readBody(req);
   if (!data) return invalidBody();
+  if (data.status === "Wydane" && (await currentLogin()) !== "pracownik")
+    return json({ error: "Tylko doradca może zatwierdzić wydanie." }, 403);
   const step = statuses.indexOf(data.status);
   if (step < 1) return json({ error: "Wybierz kolejny status naprawy." }, 400);
   const updated = db()
@@ -51,6 +71,6 @@ async function handlePATCH(req, ctx) {
 export const GET = employeeOnly(handleGET);
 export const PATCH = employeeOnly(handlePATCH);
 
-export const PUT = employeeOnly(handlePUT);
+export const PUT = advisorOnly(handlePUT);
 
-export const DELETE = employeeOnly(handleDELETE);
+export const DELETE = advisorOnly(handleDELETE);

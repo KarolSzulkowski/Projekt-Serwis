@@ -37,6 +37,8 @@ test("Karta przesuwa zlecenie o jeden etap i usuwa alarm po wydaniu", async ({
   );
   for (const status of ["W naprawie", "Do odbioru", "Wydane"]) {
     await page.getByRole("button", { name: "Zmień na: " + status }).click();
+    if (status === "Wydane")
+      await page.getByRole("button", { name: "Zatwierdź wydanie" }).click();
     await expect(page.getByText(status, { exact: true })).toBeVisible();
     expect((await patch(status)).status()).toBe(409);
   }
