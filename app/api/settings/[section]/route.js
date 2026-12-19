@@ -8,7 +8,7 @@ import {
   invalidBody,
   invalidFields,
 } from "@/lib/http";
-async function handlePUT(req, ctx) {
+async function handlePUT(req, ctx, staff) {
   const { section } = await ctx.params;
   if (!Object.hasOwn(defaultSettings, section)) return missing();
   const data = await readBody(req);
@@ -16,7 +16,7 @@ async function handlePUT(req, ctx) {
   const errors = settingsErrors(section, data);
   return Object.keys(errors).length
     ? invalidFields(errors)
-    : json(saveSettings(section, data));
+    : json(saveSettings(section, data, staff.login));
 }
 
 export const PUT = advisorOnly(handlePUT);

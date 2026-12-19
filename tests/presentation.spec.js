@@ -17,7 +17,7 @@ test("Import pokazu zachowuje stan, wizyty i osobne konto administratora", async
     const count = (table) =>
       sql.prepare("SELECT COUNT(*) AS n FROM " + table).get().n;
     const admin = () =>
-      sql.prepare("SELECT * FROM mechanics WHERE login='admin'").get();
+      sql.prepare("SELECT * FROM staff WHERE login='admin'").get();
     expect(admin()).toBeUndefined();
     expect(count("parts")).toBe(10);
     expect(count("visits")).toBe(12);
@@ -34,6 +34,9 @@ test("Import pokazu zachowuje stan, wizyty i osobne konto administratora", async
       .run();
     seed("--presentation");
     expect(admin().password_hash).toBe(account.password_hash);
+    sql.prepare("UPDATE staff SET blocked=1 WHERE login='admin'").run();
+    seed("--presentation");
+    expect(admin().blocked).toBe(1);
     expect(count("deliveries")).toBe(2);
     expect(count("movements")).toBe(10);
     expect(count("visits")).toBe(12);

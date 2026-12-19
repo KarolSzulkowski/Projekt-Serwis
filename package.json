@@ -10,6 +10,7 @@
     "dev": "next dev -H 127.0.0.1",
     "build": "next build",
     "start": "next start -H 127.0.0.1",
+    "admin:init": "node --env-file-if-exists=.env scripts/init-admin.js",
     "backup": "node --env-file-if-exists=.env scripts/backup.js",
     "demo:pokaz": "node --env-file-if-exists=.env scripts/demo.js --presentation",
     "demo": "node --env-file-if-exists=.env scripts/demo.js",

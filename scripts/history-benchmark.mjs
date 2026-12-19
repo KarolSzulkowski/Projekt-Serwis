@@ -60,10 +60,26 @@ try {
   browser = await chromium.launch();
   const password = randomUUID(),
     pages = [];
+  const owner = await browser.newContext({ baseURL });
+  expect(
+    (
+      await owner.request.post("/api/session", {
+        data: { setup: true, password: randomUUID() },
+      })
+    ).ok(),
+  ).toBeTruthy();
+  expect(
+    (
+      await owner.request.post("/api/workshop/team", {
+        data: { login: "pracownik", role: "advisor", password },
+      })
+    ).ok(),
+  ).toBeTruthy();
+  await owner.close();
   for (let user = 0; user < 5; user++) {
     const ctx = await browser.newContext({ baseURL, locale: "pl-PL" });
     const auth = await ctx.request.post("/api/session", {
-      data: { login: "pracownik", password, setup: user === 0 },
+      data: { login: "pracownik", password },
     });
     expect(auth.ok()).toBeTruthy();
     const page = await ctx.newPage();

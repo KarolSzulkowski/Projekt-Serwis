@@ -1,5 +1,6 @@
 "use client";
 import { Identity } from "./Identity";
+import { roleLabels } from "@/lib/roles";
 import { ContactRound, Boxes } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -117,8 +118,7 @@ export default function Shell({ children, staff }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const settings = useResource("/api/settings");
-  const name =
-    login === "pracownik" ? settings.data?.account?.name || "Pracownik" : login;
+  const name = settings.data?.account?.name || login;
   const initials = name
     .trim()
     .split(/\s+/)
@@ -156,13 +156,7 @@ export default function Shell({ children, staff }) {
       <span className="avatar">{initials}</span>
       <span className="identity">
         <strong>{name}</strong>
-        <small>
-          {role === "admin"
-            ? "Administrator"
-            : role === "advisor"
-              ? "Doradca serwisowy"
-              : "Mechanik"}
-        </small>
+        <small>{roleLabels[role]}</small>
       </span>
       <ChevronRight size={15} />
     </Link>

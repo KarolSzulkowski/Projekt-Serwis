@@ -6,7 +6,7 @@ import { send } from "@/lib/client";
 import { FormField } from "./Common";
 import { Button } from "@/components/ui/button";
 
-export default function LoginForm({ setup, demo }) {
+export default function LoginForm({ setup }) {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const [visible, setVisible] = useState(false);
@@ -44,12 +44,14 @@ export default function LoginForm({ setup, demo }) {
           Pitlane
         </div>
         <div className="staff-entry-form">
-          <h1>{setup ? "Aktywuj konto pracownika" : "Logowanie pracownika"}</h1>
+          <h1>
+            {setup ? "Aktywuj konto administratora" : "Logowanie pracownika"}
+          </h1>
           <p className="staff-entry-intro">
             {setup ? (
               <>
-                Ustaw własne hasło dla loginu <strong>pracownik</strong>.
-                Użyjesz go przy kolejnych logowaniach.
+                Ustaw hasło dla konta <strong>admin</strong>. Po zalogowaniu
+                możesz utworzyć konta pracowników w ustawieniach.
               </>
             ) : (
               "Zaloguj się do dyspozytorni serwisu."
@@ -61,7 +63,7 @@ export default function LoginForm({ setup, demo }) {
                 id="login"
                 label="Login"
                 name="login"
-                defaultValue={demo ? "admin" : "pracownik"}
+                defaultValue="admin"
                 readOnly={setup}
                 required
                 autoComplete="username"

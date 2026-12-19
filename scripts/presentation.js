@@ -91,7 +91,7 @@ export function seedWorkshop(sql, dateAt, cars) {
 }
 export function seedDemoAdmin(sql) {
   const existing = sql
-    .prepare("SELECT role FROM mechanics WHERE login='admin'")
+    .prepare("SELECT role FROM staff WHERE login='admin'")
     .get();
   if (existing) {
     if (existing.role !== "admin")
@@ -102,7 +102,7 @@ export function seedDemoAdmin(sql) {
   const hash = scryptSync("admin123", salt, 64).toString("hex");
   sql
     .prepare(
-      "INSERT INTO mechanics(login,salt,password_hash,role) VALUES('admin',?,?,'admin')",
+      "INSERT INTO staff(login,salt,password_hash,role) VALUES('admin',?,?,'admin')",
     )
     .run(salt, hash);
 }

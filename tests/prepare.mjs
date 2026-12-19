@@ -9,6 +9,10 @@ export default async function prepare(config) {
   try {
     const page = await browser.newPage({ baseURL });
     await page.goto("/logowanie");
+    await expect(
+      page.getByRole("heading", { name: "Aktywuj konto administratora" }),
+    ).toBeVisible();
+    await expect(page.getByLabel("Login")).toHaveValue("admin");
     await page.getByLabel("Nowe hasło").fill(password);
     await page.getByLabel("Powtórz hasło").fill(password);
     await page.getByRole("button", { name: "Aktywuj konto" }).click();
